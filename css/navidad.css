@@ -186,7 +186,7 @@ body.navidad .alerta-adornos {
   pointer-events: none;
 }
 .alerta-adornos .guirnalda { display: block; top: 0; }
-.alerta-adornos .guirnalda .cable { background: rgba(0, 0, 0, 0.35); }
+.alerta-adornos .guirnalda .cable { background: #1d4d1d; }
 .colgante {
   position: absolute;
   top: 0.6vh;
@@ -232,6 +232,23 @@ body.navidad .alerta-adornos {
   filter: drop-shadow(0 0 0.8vh #ffd400);
   animation: brillo 1.8s ease-in-out infinite;
 }
+/* En modo Navidad el aviso mantiene el fondo del cartel (blanco con franjas grises)
+   y lo que cambia de color es el texto: rojo para alerta, naranja para aviso. */
+body.navidad #alerta {
+  --color-aviso: #c4001a;
+  color: var(--color-aviso);
+  background:
+    repeating-linear-gradient(to bottom,
+      var(--gris-fila) 0 var(--alto-fila, 6.4vh),
+      #fff var(--alto-fila, 6.4vh) calc(var(--alto-fila, 6.4vh) * 2))
+    0 var(--inicio-filas, 10vh) / 100% calc(100% - var(--inicio-filas, 10vh)) no-repeat,
+    #fff;
+}
+body.navidad #alerta.naranja { --color-aviso: #d9530f; }
+body.navidad #alerta .alerta-titulo { background: #fff; color: var(--color-aviso); }
+body.navidad #alerta .alerta-led { background: var(--color-aviso); box-shadow: 0 0 1vh var(--color-aviso), 0 0 2.5vh var(--color-aviso); }
+body.navidad .colgante::before { background: rgba(64, 42, 29, 0.55); }
+
 @keyframes hamaca {
   from { transform: rotate(-7deg); }
   to   { transform: rotate(7deg); }

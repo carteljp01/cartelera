@@ -110,9 +110,9 @@
       const COLGANTES = [
         // posición, largo del hilo, tipo, color
         [6, 1.5, "bola", "#ffd400"], [15, 4.5, "estrella"], [24, 2.5, "bola", "#1fae4b"],
-        [33, 5, "bola", "#ffffff"], [42, 1.5, "bola", "#2b8bff"], [50, 3.5, "estrella"],
+        [33, 5, "bola", "#e0102a"], [42, 1.5, "bola", "#2b8bff"], [50, 3.5, "estrella"],
         [58, 1.5, "bola", "#c0c8d0"], [67, 5, "bola", "#ffd400"], [76, 2.5, "bola", "#1fae4b"],
-        [85, 4.5, "estrella"], [94, 1.5, "bola", "#ffffff"],
+        [85, 4.5, "estrella"], [94, 1.5, "bola", "#e0102a"],
       ];
       franja.innerHTML = COLGANTES.map(([x, h, tipo, c], i) =>
         `<div class="colgante" style="--x:${x}%;--h:${h}vh;--d:-${(i * 0.53).toFixed(2)}s;--t:${(2.2 + (i % 3) * 0.4).toFixed(1)}s">` +
@@ -361,6 +361,24 @@
     }
   }
 
+  // Las franjas del aviso quedan alineadas con las filas de horarios que tapa
+  function alinearFranjasAviso() {
+    const alerta = document.getElementById("alerta");
+    const fila = document.querySelector(".panel.activo .fila") || document.querySelector(".fila");
+    if (!alerta || !fila) return;
+    const a = alerta.getBoundingClientRect();
+    const f = fila.getBoundingClientRect();
+    if (!a.height && alerta.hidden) {
+      // oculto: se mide igual con el mismo lugar que ocupa el recuadro de horarios
+      const p = document.getElementById("pantallas").getBoundingClientRect();
+      alerta.style.setProperty("--inicio-filas", f.top - p.top + "px");
+    } else {
+      alerta.style.setProperty("--inicio-filas", f.top - a.top + "px");
+    }
+    alerta.style.setProperty("--alto-fila", f.height + "px");
+  }
+  window.addEventListener("resize", () => setTimeout(alinearFranjasAviso, 50));
+
   /* ---------- Prender / apagar ---------- */
 
   function aplicar() {
@@ -370,6 +388,7 @@
     document.body.classList.toggle("navidad", si);
     // si hay un aviso en pantalla, que el texto se vuelva a acomodar al nuevo espacio
     if (antes !== si) window.dispatchEvent(new Event("resize"));
+    if (si) alinearFranjasAviso();
     if (si) arrancarNieve();
     else pararNieve();
   }
