@@ -109,6 +109,27 @@ body.navidad #navidadAdorno { display: flex; align-items: center; gap: 1.8vh; }
 }
 @keyframes titilaLuz { 50% { opacity: 0.25; box-shadow: none; } }
 
+/* ---------- Trineo de Papá Noel que cruza la pantalla ---------- */
+#trineo {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 50;            /* por encima de todo */
+  pointer-events: none;
+  display: none;
+  will-change: transform;
+}
+#trineo.volando { display: block; }
+#trineo img {
+  display: block;
+  height: 8vh;            /* el mismo alto que "FELICES FIESTAS" */
+  width: auto;
+  image-rendering: pixelated;
+  animation: galope 0.9s ease-in-out infinite alternate;
+}
+#trineo.derecha img { transform: scaleX(-1); } /* los renos miran para donde va */
+@keyframes galope { to { translate: 0 -1.2vh; } }
+
 /* ---------- Si alguien prefiere sin animaciones ---------- */
 @media (prefers-reduced-motion: reduce) {
   .arbol-led .b, .arbol-led .e, .guirnalda .luz { animation: none; }

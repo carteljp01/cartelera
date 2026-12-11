@@ -252,6 +252,7 @@
           <button data-nav="no">NO</button>
           <button data-nav="auto">AUTO</button>
         </div>
+        <button class="secundario" id="trineoBtn">🛷 QUE PASE EL TRINEO</button>
       </div>
     </section>
 
@@ -508,6 +509,7 @@
       b.onclick = () => enviar("navidad", b.dataset.nav,
         b.dataset.nav === "si" ? "Prendiendo Navidad" : b.dataset.nav === "no" ? "Apagando Navidad" : "Navidad en automático");
     });
+    $("trineoBtn").onclick = () => enviar("trineo", true, "Ahí va el trineo");
     // Alerta grande
     let color = "rojo";
     let segundos = 900;

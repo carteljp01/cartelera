@@ -86,6 +86,7 @@
       }
       case "volver-github": c.volverAGithub && c.volverAGithub(); return;
       case "navidad": window.navidad && window.navidad.poner(orden.valor); return;
+      case "trineo": window.navidad && window.navidad.trineo(); return;
     }
   }
 

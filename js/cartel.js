@@ -310,7 +310,7 @@
     document.body.classList.toggle("pausado", pausado);
     if (pausado) {
       aviso(
-        `⏸ PAUSADO — MODO EDICIÓN<small>Clic en un dato para cambiarlo · P para seguir · A para buscar actualización · M música · +/- volumen · N Navidad<br>${estadoConexion()}${window.radio ? "<br>" + window.radio.estado() : ""}</small>`
+        `⏸ PAUSADO — MODO EDICIÓN<small>Clic en un dato para cambiarlo · P para seguir · A para buscar actualización · M música · +/- volumen · N Navidad · T trineo<br>${estadoConexion()}${window.radio ? "<br>" + window.radio.estado() : ""}</small>`
       );
     } else {
       aviso("");

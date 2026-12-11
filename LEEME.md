@@ -32,6 +32,7 @@
 ## Modo Navidad
 - Arbolito LED y "FELICES FIESTAS" a la izquierda del logo, guirnaldas de luces arriba de los horarios y de las tarifas, y nieve suave detrás de los datos (no tapa nada).
 - En `datos.js` → `navidad: "auto"` (se prende solo del 1 de diciembre al 6 de enero), `"si"` (siempre) o `"no"` (nunca).
+- Cada 4 minutos cruza el trineo de Papá Noel por el medio del cartel, una vez para cada lado (**T** o el botón del control lo hace pasar ya).
 - **N** en la tele lo prende o apaga (queda guardado en esa tele). Desde el control: botones SÍ / NO / AUTO en la sección CARTEL.
 - Con el modo apagado el cartel se ve exactamente igual que siempre.
 

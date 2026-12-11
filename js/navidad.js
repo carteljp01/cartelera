@@ -3,6 +3,7 @@
    - En datos.js:  navidad: "auto"  (prende solo del 1/12 al 6/1)
                    navidad: "si"    (siempre)    ·   "no" (nunca)
    - Tecla N: prende / apaga en esta tele (queda guardado).
+   - Cada 4 minutos cruza el trineo de Papá Noel (T = que pase ya).
    - Desde el control: botón NAVIDAD (SÍ / NO / AUTO).
    - Con el modo apagado no se dibuja nada: el cartel queda igual.
    ========================================================= */
@@ -167,11 +168,58 @@
   }
   window.addEventListener("resize", () => nieve.andando && medir());
 
+  /* ---------- Trineo: cada tanto cruza por el medio del cartel ----------
+     Una vez de izquierda a derecha, la siguiente de derecha a izquierda. */
+
+  const MINUTOS_ENTRE_VUELOS = 4;
+  const SEGUNDOS_DE_CRUCE = 14;
+  let haciaDerecha = true;
+  let trineo = null;
+  let volando = false;
+
+  function armarTrineo() {
+    if (trineo) return;
+    trineo = document.createElement("div");
+    trineo.id = "trineo";
+    trineo.innerHTML = '<img src="img/trineo.png" alt="">';
+    document.body.appendChild(trineo);
+  }
+
+  function volar() {
+    if (volando || !debeEstar() || !trineo || !trineo.animate) return;
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    volando = true;
+
+    const ancho = trineo.offsetWidth || innerHeight * 0.24; // antes de mostrarse mide 0
+    const fuera = Math.max(ancho, innerHeight * 0.3) + 20;
+    const desde = haciaDerecha ? -fuera : innerWidth + 20;
+    const hasta = haciaDerecha ? innerWidth + 20 : -fuera;
+    // altura: por el medio de los horarios, un poco distinta cada vez
+    const y0 = innerHeight * (0.3 + Math.random() * 0.25);
+    const y1 = y0 - innerHeight * (0.05 + Math.random() * 0.08); // va subiendo de a poco
+
+    trineo.classList.toggle("derecha", haciaDerecha);
+    trineo.classList.add("volando");
+    const anim = trineo.animate(
+      [
+        { transform: `translate(${desde}px, ${y0}px)` },
+        { transform: `translate(${(desde + hasta) / 2}px, ${y0 - innerHeight * 0.04}px)` },
+        { transform: `translate(${hasta}px, ${y1}px)` },
+      ],
+      { duration: SEGUNDOS_DE_CRUCE * 1000, easing: "linear" }
+    );
+    anim.onfinish = anim.oncancel = () => {
+      trineo.classList.remove("volando");
+      volando = false;
+      haciaDerecha = !haciaDerecha;
+    };
+  }
+
   /* ---------- Prender / apagar ---------- */
 
   function aplicar() {
     const si = debeEstar();
-    if (si) armar();
+    if (si) { armar(); armarTrineo(); }
     document.body.classList.toggle("navidad", si);
     if (si) arrancarNieve();
     else pararNieve();
@@ -196,14 +244,19 @@
 
   document.addEventListener("keydown", (e) => {
     if (e.target.closest && e.target.closest('[contenteditable="true"]')) return;
-    if (e.key.toLowerCase() === "n") poner();
+    const k = e.key.toLowerCase();
+    if (k === "n") poner();
+    if (k === "t") volar(); // T = que pase el trineo ahora
   });
 
   aplicar();
+  setTimeout(volar, 30 * 1000); // primer vuelo al rato de prender
+  setInterval(volar, MINUTOS_ENTRE_VUELOS * 60 * 1000);
   setInterval(() => preferencia() === "auto" && aplicar(), 60 * 60 * 1000); // pasa sola el 1/12 y el 7/1
 
   window.navidad = {
     poner,
+    trineo: volar,
     datos: () => ({ activo: debeEstar(), modo: preferencia() }),
   };
 })();
