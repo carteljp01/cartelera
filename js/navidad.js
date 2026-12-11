@@ -102,6 +102,26 @@
     }
     if (pie) pie.appendChild(guirnalda(34));
 
+    // adornos colgando en el aviso grande
+    const titulo = document.querySelector("#alerta .alerta-titulo");
+    if (titulo) {
+      const franja = document.createElement("div");
+      franja.className = "alerta-adornos";
+      const COLGANTES = [
+        // posición, largo del hilo, tipo, color
+        [6, 1.5, "bola", "#ffd400"], [15, 4.5, "estrella"], [24, 2.5, "bola", "#1fae4b"],
+        [33, 5, "bola", "#ffffff"], [42, 1.5, "bola", "#2b8bff"], [50, 3.5, "estrella"],
+        [58, 1.5, "bola", "#c0c8d0"], [67, 5, "bola", "#ffd400"], [76, 2.5, "bola", "#1fae4b"],
+        [85, 4.5, "estrella"], [94, 1.5, "bola", "#ffffff"],
+      ];
+      franja.innerHTML = COLGANTES.map(([x, h, tipo, c], i) =>
+        `<div class="colgante" style="--x:${x}%;--h:${h}vh;--d:-${(i * 0.53).toFixed(2)}s;--t:${(2.2 + (i % 3) * 0.4).toFixed(1)}s">` +
+        (tipo === "estrella" ? '<div class="estrella"></div>' : `<div class="bola" style="--c:${c}"></div>`) +
+        "</div>").join("");
+      franja.prepend(guirnalda(24));
+      titulo.after(franja);
+    }
+
     const lienzo = document.createElement("canvas");
     lienzo.id = "nieve";
     document.body.appendChild(lienzo);
@@ -346,7 +366,10 @@
   function aplicar() {
     const si = debeEstar();
     if (si) { armar(); armarTrineo(); }
+    const antes = document.body.classList.contains("navidad");
     document.body.classList.toggle("navidad", si);
+    // si hay un aviso en pantalla, que el texto se vuelva a acomodar al nuevo espacio
+    if (antes !== si) window.dispatchEvent(new Event("resize"));
     if (si) arrancarNieve();
     else pararNieve();
   }

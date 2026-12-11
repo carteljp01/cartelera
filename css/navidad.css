@@ -174,7 +174,70 @@ body.navidad #navidadAdorno { display: flex; align-items: center; gap: 1.8vh; }
   100% { background-position-x: 80%; }
 }
 
+/* ---------- Adornos colgando en el aviso grande (ATENCIÓN) ----------
+   Van en su propia franja debajo del título: el texto del aviso se achica
+   para entrar en el resto y nunca queda tapado. */
+.alerta-adornos { display: none; }
+body.navidad .alerta-adornos {
+  display: block;
+  position: relative;
+  flex: none;
+  height: 10vh;
+  pointer-events: none;
+}
+.alerta-adornos .guirnalda { display: block; top: 0; }
+.alerta-adornos .guirnalda .cable { background: rgba(0, 0, 0, 0.35); }
+.colgante {
+  position: absolute;
+  top: 0.6vh;
+  left: var(--x);
+  transform-origin: 50% 0;
+  animation: hamaca var(--t, 2.6s) ease-in-out infinite alternate;
+  animation-delay: var(--d, 0s);
+}
+.colgante::before { /* el hilo */
+  content: "";
+  display: block;
+  width: 0.25vh;
+  height: var(--h);
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.75);
+}
+.colgante .bola {
+  position: relative;
+  width: 3.8vh;
+  height: 3.8vh;
+  margin-top: 0.5vh;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #ffffffcc 0 12%, var(--c) 38%, color-mix(in srgb, var(--c) 55%, #000) 100%);
+  box-shadow: 0 0 1.2vh color-mix(in srgb, var(--c) 70%, transparent);
+}
+.colgante .bola::before { /* el ganchito dorado */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -0.7vh;
+  width: 1.3vh;
+  height: 0.8vh;
+  transform: translateX(-50%);
+  background: linear-gradient(#ffe27a, #b8860b);
+  border-radius: 0.2vh;
+}
+.colgante .estrella {
+  width: 4.4vh;
+  height: 4.4vh;
+  margin-top: -0.3vh;
+  background: linear-gradient(#fff3a0, #ffc400 55%, #d99a00);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  filter: drop-shadow(0 0 0.8vh #ffd400);
+  animation: brillo 1.8s ease-in-out infinite;
+}
+@keyframes hamaca {
+  from { transform: rotate(-7deg); }
+  to   { transform: rotate(7deg); }
+}
+
 /* ---------- Si alguien prefiere sin animaciones ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .arbol-led .b, .arbol-led .e, .guirnalda .luz { animation: none; }
+  .arbol-led .b, .arbol-led .e, .guirnalda .luz, .colgante, .colgante .estrella { animation: none; }
 }
