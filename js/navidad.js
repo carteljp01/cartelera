@@ -73,16 +73,188 @@
       .join("");
   }
 
-  function guirnalda(cantidad) {
-    const luces = Array.from({ length: cantidad }, (_, i) => {
+  /* ---------- Dibujos de 8 bits ----------
+     Cada dibujo es una lista de filas; cada letra es un color ("." = vacío). */
+  function pixeles(filas, colores) {
+    const alto = filas.length;
+    const ancho = Math.max(...filas.map((f) => f.length));
+    let r = "";
+    filas.forEach((f, y) => {
+      for (let x = 0; x < f.length; x++) {
+        const c = colores[f[x]];
+        if (c) r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${c}"/>`;
+      }
+    });
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ancho} ${alto}" shape-rendering="crispEdges">${r}</svg>`;
+  }
+  const comoFondo = (svg) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+
+  // Un tramo de guirnalda de pino (16 x 6 píxeles) que cuelga entre dos ganchos;
+  // se repite a lo ancho y en el punto más bajo de cada tramo va una lamparita.
+  const TRAMO = [
+    "gG............Gg",
+    "GgGo........oGgG",
+    ".gGgGo....oGgGg.",
+    "..oGgGgGgGgGgo..",
+    "....gGgOgGgG....",
+    "......GggG......",
+  ];
+  const COLORES_TRAMO = { g: "#0f6b2a", G: "#1f9a3e", o: "#ffcf3a", O: "#ffe98a" };
+  const FONDO_TRAMO = comoFondo(pixeles(TRAMO, COLORES_TRAMO));
+
+  function guirnalda() {
+    const g = document.createElement("div");
+    g.className = "guirnalda";
+    g.style.setProperty("--tramo", FONDO_TRAMO);
+    // sobran lamparitas: las que no entran quedan fuera del borde (overflow hidden)
+    const luces = Array.from({ length: 60 }, (_, i) => {
       const c = COLORES_LUZ[i % COLORES_LUZ.length];
       const d = i % 2 ? "-0.9s" : "0s"; // titilan en dos grupos, como las de verdad
       return `<span class="luz" style="--c:${c};--d:${d}"></span>`;
     }).join("");
-    const g = document.createElement("div");
-    g.className = "guirnalda";
-    g.innerHTML = `<div class="cable"></div><div class="luces">${luces}</div>`;
+    g.innerHTML = `<div class="pino"></div><div class="luces">${luces}</div>`;
     return g;
+  }
+
+  /* ---------- Chirimbolos colgando a la derecha de los horarios ----------
+     Van en el espacio libre que queda después del último horario de las dos
+     pantallas. Si no hay lugar (horarios muy largos), no se muestran. */
+  const C8 = { k: "#2b2b2b", y: "#ffd23a", Y: "#b8860b", w: "#ffffff" };
+  const BOLA8 = (c, o) => pixeles([
+    "...yy...",
+    "..yYYy..",
+    "..cccc..",
+    ".cwccco.",
+    "cwccccoo",
+    "cccccooo",
+    "cccccooo",
+    ".cccooo.",
+    "..cooo..",
+  ], Object.assign({}, C8, { c, o }));
+  const ESTRELLA8 = pixeles([
+    "....y....",
+    "...yyy...",
+    "...yOy...",
+    "yyyyOyyyy",
+    ".yyOOOyy.",
+    "..yyOyy..",
+    "..yy.yy..",
+    ".yy...yy.",
+    ".y.....y.",
+  ], { y: "#ffd400", O: "#fff3a0" });
+  const BASTON8 = pixeles([
+    "..wrrw..",
+    ".rw..rw.",
+    ".w....r.",
+    "......w.",
+    ".....rr.",
+    ".....ww.",
+    ".....rr.",
+    ".....ww.",
+    ".....rr.",
+    ".....ww.",
+  ], { w: "#ffffff", r: "#e0102a" });
+  const CHIRIMBOLOS = [
+    // dibujo, largo del hilo (vh), posición dentro del espacio libre (0 a 1)
+    [BOLA8("#e0102a", "#9c0012"), 2, 0.12],
+    [ESTRELLA8, 8, 0.32],
+    [BOLA8("#1fae4b", "#0c6b2a"), 4.5, 0.52],
+    [BASTON8, 11, 0.72],
+    [BOLA8("#2b8bff", "#1452a8"), 6, 0.9],
+  ];
+
+  function armarChirimbolos() {
+    const caja = document.createElement("div");
+    caja.id = "chirimbolos";
+    caja.innerHTML = CHIRIMBOLOS.map(([svg, h, x], i) =>
+      `<div class="chirimbolo" style="--x:${x * 100}%;--h:${h}vh;--d:-${(i * 0.7).toFixed(1)}s;--t:${(2.4 + (i % 3) * 0.5).toFixed(1)}s">${svg}</div>`
+    ).join("");
+    document.body.appendChild(caja);
+    ubicarChirimbolos();
+  }
+
+  function espacioLibreDerecha() {
+    let derecha = 0;
+    document.querySelectorAll(".panel .hora").forEach((h) => {
+      derecha = Math.max(derecha, h.getBoundingClientRect().right);
+    });
+    return { desde: derecha + innerHeight * 0.03, hasta: innerWidth - innerHeight * 0.02 };
+  }
+
+  function ubicarChirimbolos() {
+    const caja = document.getElementById("chirimbolos");
+    const pantallas = document.getElementById("pantallas");
+    if (!caja || !pantallas) return;
+    const libre = espacioLibreDerecha();
+    const p = pantallas.getBoundingClientRect();
+    const ancho = libre.hasta - libre.desde;
+    caja.hidden = ancho < innerHeight * 0.22; // no hay lugar: mejor no poner nada
+    caja.style.left = libre.desde + "px";
+    caja.style.width = Math.max(ancho, 0) + "px";
+    caja.style.top = p.top + innerHeight * 0.01 + "px"; // justo debajo de la franja amarilla
+  }
+  window.addEventListener("resize", () => setTimeout(ubicarChirimbolos, 60));
+
+  /* ---------- Brillos: destellos de 8 bits que aparecen y se apagan ----------
+     Solo en lugares vacíos: a los costados del logo, a la derecha de los
+     horarios y en la franja de TARIFAS. Nunca encima de un dato. */
+  const DESTELLO = pixeles([
+    "...w...",
+    "...w...",
+    "..wYw..",
+    "wwYOYww",
+    "..wYw..",
+    "...w...",
+    "...w...",
+  ], { w: "#ffffff", Y: "#ffe066", O: "#fff8d0" });
+  const DESTELLO_OSCURO = pixeles([ // para fondo blanco: dorado con borde
+    "...o...",
+    "..oyo..",
+    "..oYo..",
+    "ooyYyoo",
+    "..oYo..",
+    "..oyo..",
+    "...o...",
+  ], { o: "#e09a00", y: "#ffd23a", Y: "#fff3b0" });
+
+  function zonasLibres() {
+    const z = [];
+    const r = (sel) => { const e = document.querySelector(sel); return e ? e.getBoundingClientRect() : null; };
+    const cab = r("#cabezal"), logo = r(".logo"), reloj = r("#reloj"), adorno = r("#navidadAdorno");
+    const vh = innerHeight / 100;
+    if (cab && logo) {
+      const izq = adorno ? adorno.right + 2 * vh : 2 * vh;
+      z.push({ x1: izq, x2: logo.left - 2 * vh, y1: cab.top + 1.5 * vh, y2: cab.bottom - 4 * vh, claro: true });
+      z.push({ x1: logo.right + 2 * vh, x2: (reloj ? reloj.left : cab.right) - 2 * vh, y1: cab.top + 1.5 * vh, y2: cab.bottom - 4 * vh, claro: true });
+    }
+    const pant = r("#pantallas");
+    if (pant) {
+      const libre = espacioLibreDerecha();
+      z.push({ x1: libre.desde, x2: libre.hasta, y1: pant.top + 30 * vh, y2: pant.bottom - 16 * vh, claro: true });
+    }
+    const tit = r(".tarifa-palabra");
+    const fila = r(".tarifa-titulo");
+    if (tit && fila) {
+      z.push({ x1: 3 * vh, x2: tit.left - 3 * vh, y1: fila.top, y2: fila.bottom, claro: false });
+      z.push({ x1: tit.right + 32 * vh, x2: innerWidth - 3 * vh, y1: fila.top, y2: fila.bottom, claro: false });
+    }
+    return z.filter((a) => a.x2 - a.x1 > 3 * vh && a.y2 - a.y1 > 0);
+  }
+
+  let capaBrillos = null;
+  function brillar() {
+    if (!document.body.classList.contains("navidad") || document.hidden) return;
+    const zonas = zonasLibres();
+    if (!zonas.length) return;
+    const z = zonas[Math.floor(Math.random() * zonas.length)];
+    const b = document.createElement("div");
+    b.className = "brillo";
+    b.innerHTML = z.claro ? DESTELLO_OSCURO : DESTELLO;
+    b.style.left = z.x1 + Math.random() * (z.x2 - z.x1) + "px";
+    b.style.top = z.y1 + Math.random() * (z.y2 - z.y1) + "px";
+    b.style.setProperty("--tam", (1.6 + Math.random() * 1.6).toFixed(1) + "vh");
+    capaBrillos.appendChild(b);
+    setTimeout(() => b.remove(), 1500);
   }
 
   function armar() {
@@ -98,27 +270,34 @@
       <div class="felices"><span>FELICES</span><span>FIESTAS</span></div>`;
     if (cabezal) {
       cabezal.appendChild(adorno);
-      cabezal.appendChild(guirnalda(34));
+      cabezal.appendChild(guirnalda());
     }
-    if (pie) pie.appendChild(guirnalda(34));
+    if (pie) pie.appendChild(guirnalda());
+    armarChirimbolos();
+    capaBrillos = document.createElement("div");
+    capaBrillos.id = "brillos";
+    document.body.appendChild(capaBrillos);
+    setInterval(brillar, 650);
 
     // adornos colgando en el aviso grande
     const titulo = document.querySelector("#alerta .alerta-titulo");
     if (titulo) {
       const franja = document.createElement("div");
       franja.className = "alerta-adornos";
+      const oro = BOLA8("#ffc400", "#b07a00");
+      const verde = BOLA8("#1fae4b", "#0c6b2a");
+      const roja = BOLA8("#e0102a", "#9c0012");
+      const azul = BOLA8("#2b8bff", "#1452a8");
+      const plata = BOLA8("#d4dbe2", "#8a96a3");
       const COLGANTES = [
-        // posición, largo del hilo, tipo, color
-        [6, 1.5, "bola", "#ffd400"], [15, 4.5, "estrella"], [24, 2.5, "bola", "#1fae4b"],
-        [33, 5, "bola", "#e0102a"], [42, 1.5, "bola", "#2b8bff"], [50, 3.5, "estrella"],
-        [58, 1.5, "bola", "#c0c8d0"], [67, 5, "bola", "#ffd400"], [76, 2.5, "bola", "#1fae4b"],
-        [85, 4.5, "estrella"], [94, 1.5, "bola", "#e0102a"],
+        // posición (%), largo del hilo (vh), dibujo
+        [6, 2, oro], [15, 4.5, ESTRELLA8], [24, 2.5, verde], [33, 5, roja], [42, 2, azul],
+        [50, 3.5, BASTON8], [58, 2, plata], [67, 5, oro], [76, 2.5, verde], [85, 4.5, ESTRELLA8], [94, 2, roja],
       ];
-      franja.innerHTML = COLGANTES.map(([x, h, tipo, c], i) =>
-        `<div class="colgante" style="--x:${x}%;--h:${h}vh;--d:-${(i * 0.53).toFixed(2)}s;--t:${(2.2 + (i % 3) * 0.4).toFixed(1)}s">` +
-        (tipo === "estrella" ? '<div class="estrella"></div>' : `<div class="bola" style="--c:${c}"></div>`) +
-        "</div>").join("");
-      franja.prepend(guirnalda(24));
+      franja.innerHTML = COLGANTES.map(([x, h, svg], i) =>
+        `<div class="chirimbolo" style="--x:${x}%;--h:${h}vh;--d:-${(i * 0.53).toFixed(2)}s;--t:${(2.2 + (i % 3) * 0.4).toFixed(1)}s">${svg}</div>`
+      ).join("");
+      franja.prepend(guirnalda());
       titulo.after(franja);
     }
 
@@ -388,7 +567,7 @@
     document.body.classList.toggle("navidad", si);
     // si hay un aviso en pantalla, que el texto se vuelva a acomodar al nuevo espacio
     if (antes !== si) window.dispatchEvent(new Event("resize"));
-    if (si) alinearFranjasAviso();
+    if (si) { alinearFranjasAviso(); ubicarChirimbolos(); }
     if (si) arrancarNieve();
     else pararNieve();
   }

@@ -64,50 +64,106 @@ body.navidad #navidadAdorno { display: flex; align-items: center; gap: 1.8vh; }
 .felices span { display: block; }
 .felices span + span { color: #0b7a2a; }
 
-/* ---------- Guirnaldas de luces ---------- */
+/* ---------- Guirnaldas de pino de 8 bits con lamparitas ----------
+   Cada tramo mide 7.2vh de ancho; la lamparita cuelga del punto más bajo. */
 .guirnalda {
+  --ancho-tramo: 7.2vh;
+  --alto-tramo: 2.7vh;     /* 6 píxeles de 0.45vh */
   position: absolute;
   left: 0;
   right: 0;
-  height: 2.2vh;
+  height: calc(var(--alto-tramo) + 1.9vh);
   pointer-events: none;
   overflow: hidden;
 }
-#cabezal .guirnalda { bottom: 0; }
-#pie .guirnalda { top: 0.2vh; }
-
-.guirnalda .cable {
+/* la guirnalda del cabezal ocupa el lugar de la línea naranja de arriba de los horarios */
+#cabezal .guirnalda { top: calc(100% - 1.5vh); }
+body.navidad .separador { background: none; }
+#pie .guirnalda { top: 0; }
+.guirnalda .pino {
   position: absolute;
-  left: 0; right: 0; top: 0.5vh;
-  height: 0.18vh;
-  background: #1d4d1d;
+  left: 0; right: 0; top: 0;
+  height: var(--alto-tramo);
+  background: var(--tramo) 0 0 / var(--ancho-tramo) var(--alto-tramo) repeat-x;
+  image-rendering: pixelated;
 }
-#pie .guirnalda .cable { background: #23361f; }
 .guirnalda .luces {
   position: absolute;
-  inset: 0;
+  left: 0; top: 0;
   display: flex;
-  justify-content: space-around;
+  flex-wrap: nowrap;
 }
-.guirnalda .luz {
-  margin-top: 0.45vh;
+.guirnalda .luz {             /* lamparita cuadradita, estilo píxel */
+  flex: none;
   width: 0.9vh;
-  height: 1.3vh;
-  border-radius: 45% 45% 50% 50% / 35% 35% 65% 65%;
+  height: 1.35vh;
+  margin: calc(var(--alto-tramo) - 0.25vh) calc((var(--ancho-tramo) - 0.9vh) / 2) 0;
   background: var(--c);
   box-shadow: 0 0 0.5vh var(--c), 0 0 1.2vh var(--c);
   animation: titilaLuz 1.8s steps(1) infinite;
   animation-delay: var(--d, 0s);
 }
-.guirnalda .luz::before { /* el portalámparas */
+.guirnalda .luz::before {     /* el portalámparas */
   content: "";
   display: block;
-  width: 0.6vh;
+  width: 0.35vh;
   height: 0.35vh;
-  margin: -0.3vh auto 0;
+  margin: -0.35vh auto 0;
   background: #2a2a2a;
 }
 @keyframes titilaLuz { 50% { opacity: 0.25; box-shadow: none; } }
+
+/* la guirnalda del cabezal pasa por detrás del logo y del reloj */
+body.navidad #cabezal { z-index: 6; }  /* por encima del aviso grande también */
+body.navidad .logo { position: relative; z-index: 1; }
+body.navidad #navidadAdorno { z-index: 1; top: 44%; }
+
+/* ---------- Chirimbolos de 8 bits a la derecha de los horarios ---------- */
+#chirimbolos {
+  display: none;
+  position: fixed;
+  z-index: 2;
+  height: 30vh;
+  pointer-events: none;
+}
+body.navidad #chirimbolos:not([hidden]) { display: block; }
+.chirimbolo {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: 4vh;
+  margin-left: -2vh;
+  transform-origin: 50% 0;
+  animation: hamaca var(--t, 2.6s) ease-in-out infinite alternate;
+  animation-delay: var(--d, 0s);
+}
+.chirimbolo::before { /* el hilo */
+  content: "";
+  display: block;
+  width: 0.35vh;
+  height: var(--h);
+  margin: 0 auto;
+  background: #8a6a4a;
+}
+.chirimbolo svg { display: block; width: 4vh; height: auto; }
+
+/* ---------- Brillos ---------- */
+#brillos { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+body:not(.navidad) #brillos { display: none; }
+.brillo {
+  position: absolute;
+  width: var(--tam, 2.4vh);
+  height: var(--tam, 2.4vh);
+  margin: calc(var(--tam, 2.4vh) / -2) 0 0 calc(var(--tam, 2.4vh) / -2);
+  animation: destello 1.4s steps(4) forwards;
+}
+.brillo svg { display: block; width: 100%; height: 100%; }
+@keyframes destello {   /* aparece, brilla y se apaga a los saltitos, como en un juego viejo */
+  0%   { transform: scale(0.2); opacity: 0; }
+  30%  { transform: scale(1); opacity: 1; }
+  60%  { transform: scale(0.6) rotate(45deg); opacity: 1; }
+  100% { transform: scale(0.1) rotate(45deg); opacity: 0; }
+}
 
 /* ---------- Trineo de Papá Noel que cruza la pantalla ---------- */
 #trineo {
@@ -186,7 +242,6 @@ body.navidad .alerta-adornos {
   pointer-events: none;
 }
 .alerta-adornos .guirnalda { display: block; top: 0; }
-.alerta-adornos .guirnalda .cable { background: #1d4d1d; }
 .colgante {
   position: absolute;
   top: 0.6vh;
@@ -256,5 +311,6 @@ body.navidad .colgante::before { background: rgba(64, 42, 29, 0.55); }
 
 /* ---------- Si alguien prefiere sin animaciones ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .arbol-led .b, .arbol-led .e, .guirnalda .luz, .colgante, .colgante .estrella { animation: none; }
+  .arbol-led .b, .arbol-led .e, .guirnalda .luz, .colgante, .colgante .estrella, .chirimbolo { animation: none; }
+  #brillos { display: none; }
 }
