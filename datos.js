@@ -38,11 +38,11 @@ window.CARTEL = {
   },
 
   // Aclaración que va al lado de TARIFAS (dejar "" para no mostrar nada)
-  notaTarifas: "Incluye tasa de uso $10",
+  notaTarifas: "Incluye tasa de embarque ( $10 )",
 
   tarifas: [
-    { destino: "Coronilla",    precio: 100 },
-    { destino: "Fortaleza",    precio: 100 },
+    { destino: "Coronilla",    precio: 110 },
+    { destino: "Fortaleza",    precio: 110 },
     { destino: "P.del Diablo", precio: 177 },
     { destino: "Castillos",    precio: 244 },
     { destino: "Rocha",        precio: 478 },
