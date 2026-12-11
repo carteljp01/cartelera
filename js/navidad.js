@@ -89,30 +89,54 @@
   }
   const comoFondo = (svg) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 
-  // Un tramo de guirnalda de pino (16 x 6 píxeles) que cuelga entre dos ganchos;
-  // se repite a lo ancho y en el punto más bajo de cada tramo va una lamparita.
-  const TRAMO = [
-    "gG............Gg",
-    "GgGo........oGgG",
-    ".gGgGo....oGgGg.",
-    "..oGgGgGgGgGgo..",
-    "....gGgOgGgG....",
-    "......GggG......",
-  ];
-  const COLORES_TRAMO = { g: "#0f6b2a", G: "#1f9a3e", o: "#ffcf3a", O: "#ffe98a" };
-  const FONDO_TRAMO = comoFondo(pixeles(TRAMO, COLORES_TRAMO));
+  /* Guirnalda de pino con "panza" (como las de las casas): cada tramo es una
+     curva que baja y sube entre dos ganchos.
+     Entran 10 tramos a lo ancho de la pantalla. Se dibuja en una grilla de
+     48 x 16 píxeles; las lucecitas van en dos capas que titilan alternadas. */
+  const ANCHO_T = 48, ALTO_T = 16, PANZA = 9, GROSOR = 4;
+  function dibujarTramo() {
+    const g = Array.from({ length: ALTO_T }, () => Array(ANCHO_T).fill("."));
+    const luzA = Array.from({ length: ALTO_T }, () => Array(ANCHO_T).fill("."));
+    const luzB = Array.from({ length: ALTO_T }, () => Array(ANCHO_T).fill("."));
+    let semilla = 7;
+    const azar = () => ((semilla = (semilla * 1103515245 + 12345) % 2147483648) / 2147483648);
+    const centro = (x) => 3 + PANZA * Math.sin((Math.PI * Math.abs(x + 0.5 - ANCHO_T / 2)) / ANCHO_T);
+    for (let x = 0; x < ANCHO_T; x++) {
+      const yc = centro(x);
+      const y0 = Math.round(yc - GROSOR / 2);
+      for (let y = y0 - 1; y <= y0 + GROSOR; y++) {
+        if (y < 0 || y >= ALTO_T) continue;
+        const borde = y === y0 - 1 || y === y0 + GROSOR;
+        if (borde) { if (azar() < 0.45) g[y][x] = "c"; continue; } // flecos sueltos
+        const r = azar();
+        g[y][x] = r < 0.35 ? "a" : r < 0.75 ? "b" : r < 0.92 ? "c" : "d";
+      }
+    }
+    // lucecitas sobre el pino (alternan entre las dos capas)
+    [5, 12, 19, 29, 36, 43].forEach((x, i) => {
+      const y = Math.round(centro(x) + 1);
+      const capa = i % 2 ? luzB : luzA;
+      const col = "rgyzm"[i % 5];
+      capa[y][x] = col; capa[y][x + 1] = col; capa[y + 1][x] = col; capa[y + 1][x + 1] = col;
+      capa[y][x] = "w";
+    });
+    const txt = (m) => m.map((f) => f.join(""));
+    return { pino: txt(g), luzA: txt(luzA), luzB: txt(luzB) };
+  }
+  const TRAMO = dibujarTramo();
+  const COLORES_TRAMO = { a: "#0b4d1f", b: "#17702f", c: "#3fae45", d: "#b8f07a" };
+  const COLORES_LUCES = { r: "#ff2a2a", g: "#22e05a", y: "#ffd400", z: "#3a9bff", m: "#ff4fd8", w: "#ffffff" };
+  const FONDO_TRAMO = comoFondo(pixeles(TRAMO.pino, COLORES_TRAMO));
+  const FONDO_LUZ_A = comoFondo(pixeles(TRAMO.luzA, COLORES_LUCES));
+  const FONDO_LUZ_B = comoFondo(pixeles(TRAMO.luzB, COLORES_LUCES));
 
   function guirnalda() {
     const g = document.createElement("div");
     g.className = "guirnalda";
     g.style.setProperty("--tramo", FONDO_TRAMO);
-    // sobran lamparitas: las que no entran quedan fuera del borde (overflow hidden)
-    const luces = Array.from({ length: 60 }, (_, i) => {
-      const c = COLORES_LUZ[i % COLORES_LUZ.length];
-      const d = i % 2 ? "-0.9s" : "0s"; // titilan en dos grupos, como las de verdad
-      return `<span class="luz" style="--c:${c};--d:${d}"></span>`;
-    }).join("");
-    g.innerHTML = `<div class="pino"></div><div class="luces">${luces}</div>`;
+    g.style.setProperty("--luz-a", FONDO_LUZ_A);
+    g.style.setProperty("--luz-b", FONDO_LUZ_B);
+    g.innerHTML = '<div class="pino"></div><div class="luces a"></div><div class="luces b"></div>';
     return g;
   }
 

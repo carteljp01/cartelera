@@ -64,54 +64,31 @@ body.navidad #navidadAdorno { display: flex; align-items: center; gap: 1.8vh; }
 .felices span { display: block; }
 .felices span + span { color: #0b7a2a; }
 
-/* ---------- Guirnaldas de pino de 8 bits con lamparitas ----------
-   Cada tramo mide 7.2vh de ancho; la lamparita cuelga del punto más bajo. */
+/* ---------- Guirnaldas de pino de 8 bits con "panza" ----------
+   10 tramos a lo ancho, con lucecitas que titilan. */
 .guirnalda {
-  --ancho-tramo: 7.2vh;
-  --alto-tramo: 2.7vh;     /* 6 píxeles de 0.45vh */
   position: absolute;
   left: 0;
   right: 0;
-  height: calc(var(--alto-tramo) + 1.9vh);
+  height: calc(100vw / 10 * 16 / 48);   /* proporción de un tramo (48 x 16 píxeles) */
   pointer-events: none;
-  overflow: hidden;
 }
-/* la guirnalda del cabezal ocupa el lugar de la línea naranja de arriba de los horarios */
-#cabezal .guirnalda { top: calc(100% - 1.5vh); }
-body.navidad .separador { background: none; }
-#pie .guirnalda { top: 0; }
-.guirnalda .pino {
-  position: absolute;
-  left: 0; right: 0; top: 0;
-  height: var(--alto-tramo);
-  background: var(--tramo) 0 0 / var(--ancho-tramo) var(--alto-tramo) repeat-x;
-  image-rendering: pixelated;
-}
+.guirnalda .pino,
 .guirnalda .luces {
   position: absolute;
-  left: 0; top: 0;
-  display: flex;
-  flex-wrap: nowrap;
+  inset: 0;
+  background-repeat: repeat-x;
+  background-size: 10% 100%;
 }
-.guirnalda .luz {             /* lamparita cuadradita, estilo píxel */
-  flex: none;
-  width: 0.9vh;
-  height: 1.35vh;
-  margin: calc(var(--alto-tramo) - 0.25vh) calc((var(--ancho-tramo) - 0.9vh) / 2) 0;
-  background: var(--c);
-  box-shadow: 0 0 0.5vh var(--c), 0 0 1.2vh var(--c);
-  animation: titilaLuz 1.8s steps(1) infinite;
-  animation-delay: var(--d, 0s);
-}
-.guirnalda .luz::before {     /* el portalámparas */
-  content: "";
-  display: block;
-  width: 0.35vh;
-  height: 0.35vh;
-  margin: -0.35vh auto 0;
-  background: #2a2a2a;
-}
-@keyframes titilaLuz { 50% { opacity: 0.25; box-shadow: none; } }
+.guirnalda .pino { background-image: var(--tramo); }
+.guirnalda .luces.a { background-image: var(--luz-a); filter: drop-shadow(0 0 0.5vh #fff6); animation: titilaLuz 1.8s steps(1) infinite; }
+.guirnalda .luces.b { background-image: var(--luz-b); filter: drop-shadow(0 0 0.5vh #fff6); animation: titilaLuz 1.8s steps(1) infinite -0.9s; }
+@keyframes titilaLuz { 50% { opacity: 0.15; } }
+
+/* la del cabezal ocupa el lugar de la línea naranja de arriba de los horarios */
+#cabezal .guirnalda { top: calc(100% - 3.4vh); }
+body.navidad .separador { background: none; }
+#pie .guirnalda { top: -0.7vh; }
 
 /* la guirnalda del cabezal pasa por detrás del logo y del reloj */
 body.navidad #cabezal { z-index: 6; }  /* por encima del aviso grande también */
@@ -311,6 +288,6 @@ body.navidad .colgante::before { background: rgba(64, 42, 29, 0.55); }
 
 /* ---------- Si alguien prefiere sin animaciones ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .arbol-led .b, .arbol-led .e, .guirnalda .luz, .colgante, .colgante .estrella, .chirimbolo { animation: none; }
+  .arbol-led .b, .arbol-led .e, .guirnalda .luces, .colgante, .colgante .estrella, .chirimbolo { animation: none; }
   #brillos { display: none; }
 }
