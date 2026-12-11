@@ -34,7 +34,7 @@
 - En `datos.js` → `navidad: "auto"` (se prende solo del 1 de diciembre al 6 de enero), `"si"` (siempre) o `"no"` (nunca).
 - Cada 4 minutos cruza el trineo de Papá Noel por el medio del cartel, una vez para cada lado (**T** o el botón del control lo hace pasar ya).
 - Cada tanto, cuando está la pantalla de SALIDAS, Santa entra caminando por la derecha sobre las tarifas, se frena antes de tapar un horario, los mira y se vuelve (**S** o el botón del control lo hace salir ya). Nunca aparece junto con el trineo.
-- **N** en la tele lo prende o apaga (queda guardado en esa tele). Desde el control: botones SÍ / NO / AUTO en la sección CARTEL.
+- **N** en la tele lo prende o apaga (queda guardado en esa tele). Desde el control: botón **🎄 MODO XMAS** en la sección CARTEL (prende y apaga; queda así en esa tele hasta que lo vuelvas a tocar).
 - Con el modo apagado el cartel se ve exactamente igual que siempre.
 
 ## Control remoto (desde el celular)

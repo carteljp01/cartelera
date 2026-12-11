@@ -179,8 +179,9 @@
     .navidad-ctl { margin-top: 14px; }
     .navidad-titulo { font: 400 16px/1.2 "triad", monospace; color: var(--marron); }
     .navidad-titulo small { font-size: 14px; opacity: 0.75; }
-    #navidadOpc { grid-template-columns: 1fr 1fr 1fr; margin-top: 6px; }
-    #navidadOpc button.elegido { background: #0b7a2a; }
+    .xmas { width: 100%; justify-content: center; min-height: 54px; font: 400 18px/1.1 "triad", monospace; background: var(--fila); border: 2px solid var(--marron); }
+    .xmas.prendido { background: #0b7a2a; color: #fff; border-color: #0b7a2a; }
+    .xmas span { margin-left: 8px; font-size: 15px; }
   </style>
 </head>
 <body>
@@ -246,12 +247,7 @@
         <button data-cmd="recargar">RECARGAR</button>
       </div>
       <div class="navidad-ctl">
-        <span class="navidad-titulo">🎄 NAVIDAD <small id="navidadEstado"></small></span>
-        <div class="opciones" id="navidadOpc">
-          <button data-nav="si">SÍ</button>
-          <button data-nav="no">NO</button>
-          <button data-nav="auto">AUTO</button>
-        </div>
+        <button class="xmas" id="xmasBtn">🎄 MODO XMAS <span id="xmasEstado">…</span></button>
         <button class="secundario" id="trineoBtn">🛷 QUE PASE EL TRINEO</button>
         <button class="secundario" id="santaBtn">🎅 QUE SALGA SANTA (EN SALIDAS)</button>
       </div>
@@ -412,8 +408,8 @@
       $("pausa").textContent = ultimo.pausado ? "SEGUIR" : "PAUSAR";
       const nav = ultimo.navidad;
       if (nav) {
-        $("navidadOpc").querySelectorAll("button").forEach((b) => b.classList.toggle("elegido", b.dataset.nav === nav.modo));
-        $("navidadEstado").textContent = nav.activo ? "· prendido" : "· apagado";
+        $("xmasBtn").classList.toggle("prendido", !!nav.activo);
+        $("xmasEstado").textContent = nav.activo ? "· PRENDIDO" : "· APAGADO";
       }
       dibujarAlerta();
       dibujarTarifas();
@@ -506,10 +502,10 @@
       enviar("pausa", p, p ? "Pausando el cartel" : "Cartel en marcha");
     };
     // Modo Navidad
-    $("navidadOpc").querySelectorAll("button").forEach((b) => {
-      b.onclick = () => enviar("navidad", b.dataset.nav,
-        b.dataset.nav === "si" ? "Prendiendo Navidad" : b.dataset.nav === "no" ? "Apagando Navidad" : "Navidad en automático");
-    });
+    $("xmasBtn").onclick = () => {
+      const prender = !(ultimo && ultimo.navidad && ultimo.navidad.activo);
+      enviar("navidad", prender ? "si" : "no", prender ? "Prendiendo modo Xmas" : "Apagando modo Xmas");
+    };
     $("santaBtn").onclick = () => enviar("santa", true, "Santa sale en Salidas");
     $("trineoBtn").onclick = () => enviar("trineo", true, "Ahí va el trineo");
     // Alerta grande
