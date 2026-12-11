@@ -124,9 +124,8 @@
     return { pino: txt(g), luzA: txt(luzA), luzB: txt(luzB) };
   }
   const TRAMO = dibujarTramo();
-  // Estilo de las guirnaldas de arriba y de las tarifas: "recta", "trenzada" o "panza"
+  // Estilo de la guirnalda de arriba de los horarios: "recta", "trenzada" o "panza"
   const ESTILO_ARRIBA = "recta";
-  const ESTILO_ABAJO = "recta";
   const COLORES_TRAMO = { a: "#0b4d1f", b: "#17702f", c: "#3fae45", d: "#b8f07a" };
   const COLORES_LUCES = { r: "#ff2a2a", g: "#22e05a", y: "#ffd400", z: "#3a9bff", m: "#ff4fd8", w: "#ffffff" };
   const FONDO_TRAMO = comoFondo(pixeles(TRAMO.pino, COLORES_TRAMO));
@@ -214,6 +213,19 @@
     g.style.setProperty("--luz-b", e.b);
     g.innerHTML = '<div class="pino"></div><div class="luces a"></div><div class="luces b"></div>';
     return g;
+  }
+
+  /* Tira de luces clásica: un cable finito con lamparitas de colores colgando */
+  function tiraDeLuces(cantidad) {
+    const luces = Array.from({ length: cantidad }, (_, i) => {
+      const c = COLORES_LUZ[i % COLORES_LUZ.length];
+      const d = i % 2 ? "-0.9s" : "0s"; // titilan en dos grupos, como las de verdad
+      return `<span class="lampara" style="--c:${c};--d:${d}"></span>`;
+    }).join("");
+    const t = document.createElement("div");
+    t.className = "tira-luces";
+    t.innerHTML = `<div class="cable"></div><div class="lamparas">${luces}</div>`;
+    return t;
   }
 
   /* ---------- Chirimbolos colgando a la derecha de los horarios ----------
@@ -372,7 +384,7 @@
       cabezal.appendChild(adorno);
       cabezal.appendChild(guirnalda(ESTILO_ARRIBA));
     }
-    if (pie) pie.appendChild(guirnalda(ESTILO_ABAJO));
+    if (pie) pie.appendChild(tiraDeLuces(34)); // en las tarifas: la tira de luces clásica
     armarChirimbolos();
     capaBrillos = document.createElement("div");
     capaBrillos.id = "brillos";

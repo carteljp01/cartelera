@@ -92,8 +92,50 @@ body.navidad #navidadAdorno { display: flex; align-items: center; gap: 1.8vh; }
 .guirnalda.trenzada .pino, .guirnalda.trenzada .luces { background-size: 5% 100%; }
 #cabezal .guirnalda.recta,
 #cabezal .guirnalda.trenzada { top: calc(100% - 1.3vh); }
-#pie .guirnalda.recta,
-#pie .guirnalda.trenzada { top: 0; }
+
+/* ---------- Tira de luces clásica (en las tarifas) ---------- */
+.tira-luces { display: none; }
+body.navidad .tira-luces {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0.2vh;
+  height: 2.2vh;
+  pointer-events: none;
+  overflow: hidden;
+}
+.tira-luces .cable {
+  position: absolute;
+  left: 0; right: 0; top: 0.5vh;
+  height: 0.18vh;
+  background: #23361f;
+}
+.tira-luces .lamparas {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-around;
+}
+.tira-luces .lampara {
+  margin-top: 0.45vh;
+  width: 0.9vh;
+  height: 1.3vh;
+  border-radius: 45% 45% 50% 50% / 35% 35% 65% 65%;
+  background: var(--c);
+  box-shadow: 0 0 0.5vh var(--c), 0 0 1.2vh var(--c);
+  animation: titilaLampara 1.8s steps(1) infinite;
+  animation-delay: var(--d, 0s);
+}
+.tira-luces .lampara::before { /* el portalámparas */
+  content: "";
+  display: block;
+  width: 0.6vh;
+  height: 0.35vh;
+  margin: -0.3vh auto 0;
+  background: #2a2a2a;
+}
+@keyframes titilaLampara { 50% { opacity: 0.25; box-shadow: none; } }
 
 /* la del cabezal ocupa el lugar de la línea naranja de arriba de los horarios */
 #cabezal .guirnalda { top: calc(100% - 3.4vh); }
@@ -298,6 +340,6 @@ body.navidad .colgante::before { background: rgba(64, 42, 29, 0.55); }
 
 /* ---------- Si alguien prefiere sin animaciones ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .arbol-led .b, .arbol-led .e, .guirnalda .luces, .colgante, .colgante .estrella, .chirimbolo { animation: none; }
+  .arbol-led .b, .arbol-led .e, .guirnalda .luces, .tira-luces .lampara, .colgante, .colgante .estrella, .chirimbolo { animation: none; }
   #brillos { display: none; }
 }
