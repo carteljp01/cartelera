@@ -37,7 +37,8 @@
     return Object.assign(
       { hora: new Date().toLocaleTimeString("es-UY", { hour: "2-digit", minute: "2-digit" }) },
       window.cartel && window.cartel.datos ? window.cartel.datos() : {},
-      window.radio && window.radio.datos ? { radio: window.radio.datos() } : {}
+      window.radio && window.radio.datos ? { radio: window.radio.datos() } : {},
+      window.navidad && window.navidad.datos ? { navidad: window.navidad.datos() } : {}
     );
   }
 
@@ -84,6 +85,7 @@
         return;
       }
       case "volver-github": c.volverAGithub && c.volverAGithub(); return;
+      case "navidad": window.navidad && window.navidad.poner(orden.valor); return;
     }
   }
 

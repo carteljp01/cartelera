@@ -15,6 +15,10 @@ window.CARTEL = {
   origen: "CHUY",
   segundosPorPantalla: 40,
 
+  // Modo Navidad (arbolito, luces y nieve):
+  // "auto" = se prende solo del 1 de diciembre al 6 de enero · "si" = siempre · "no" = nunca
+  navidad: "auto",
+
   // Música de fondo
   // - Con internet suena la primera radio de la lista (R en el teclado cambia).
   // - Sin internet, o si la radio se cae, pasa los MP3 de la carpeta "musica".

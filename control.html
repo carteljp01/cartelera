@@ -176,6 +176,11 @@
     #configurar button { width: 100%; }
     body.sin-codigo #configurar { display: block; }
     body.sin-codigo .requiere { display: none; }
+    .navidad-ctl { margin-top: 14px; }
+    .navidad-titulo { font: 400 16px/1.2 "triad", monospace; color: var(--marron); }
+    .navidad-titulo small { font-size: 14px; opacity: 0.75; }
+    #navidadOpc { grid-template-columns: 1fr 1fr 1fr; margin-top: 6px; }
+    #navidadOpc button.elegido { background: #0b7a2a; }
   </style>
 </head>
 <body>
@@ -239,6 +244,14 @@
         <button data-cmd="pantalla">CAMBIAR PANTALLA</button>
         <button data-cmd="actualizar">BUSCAR CAMBIOS</button>
         <button data-cmd="recargar">RECARGAR</button>
+      </div>
+      <div class="navidad-ctl">
+        <span class="navidad-titulo">🎄 NAVIDAD <small id="navidadEstado"></small></span>
+        <div class="opciones" id="navidadOpc">
+          <button data-nav="si">SÍ</button>
+          <button data-nav="no">NO</button>
+          <button data-nav="auto">AUTO</button>
+        </div>
       </div>
     </section>
 
@@ -395,6 +408,11 @@
       $("mudo").textContent = r.mudo ? "ACTIVAR" : "SILENCIAR";
       $("mudo").classList.toggle("mudo", !!r.mudo);
       $("pausa").textContent = ultimo.pausado ? "SEGUIR" : "PAUSAR";
+      const nav = ultimo.navidad;
+      if (nav) {
+        $("navidadOpc").querySelectorAll("button").forEach((b) => b.classList.toggle("elegido", b.dataset.nav === nav.modo));
+        $("navidadEstado").textContent = nav.activo ? "· prendido" : "· apagado";
+      }
       dibujarAlerta();
       dibujarTarifas();
     }
@@ -485,6 +503,11 @@
       const p = !(ultimo && ultimo.pausado);
       enviar("pausa", p, p ? "Pausando el cartel" : "Cartel en marcha");
     };
+    // Modo Navidad
+    $("navidadOpc").querySelectorAll("button").forEach((b) => {
+      b.onclick = () => enviar("navidad", b.dataset.nav,
+        b.dataset.nav === "si" ? "Prendiendo Navidad" : b.dataset.nav === "no" ? "Apagando Navidad" : "Navidad en automático");
+    });
     // Alerta grande
     let color = "rojo";
     let segundos = 900;

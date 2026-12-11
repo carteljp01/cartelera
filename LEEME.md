@@ -29,6 +29,12 @@
 - Usar solo música con licencia que permita pasarla en un local (por ejemplo Creative Commons CC BY o CC0)
   y anotar autor y título en `musica/creditos.txt`.
 
+## Modo Navidad
+- Arbolito LED y "FELICES FIESTAS" a la izquierda del logo, guirnaldas de luces arriba de los horarios y de las tarifas, y nieve suave detrás de los datos (no tapa nada).
+- En `datos.js` → `navidad: "auto"` (se prende solo del 1 de diciembre al 6 de enero), `"si"` (siempre) o `"no"` (nunca).
+- **N** en la tele lo prende o apaga (queda guardado en esa tele). Desde el control: botones SÍ / NO / AUTO en la sección CARTEL.
+- Con el modo apagado el cartel se ve exactamente igual que siempre.
+
 ## Control remoto (desde el celular)
 - Página: `control.html` → elegir radio o lista de YouTube en el menú desplegable, volumen, silenciar, pausar, cambiar pantalla, buscar cambios y recargar.
 - **Agregar radios desde el control**: "+ AGREGAR RADIO" → buscar por nombre o pegar el enlace (https). Quedan guardadas en esa tele; la ✕ las quita. Las fijas están en `datos.js`.

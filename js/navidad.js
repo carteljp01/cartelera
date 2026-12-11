@@ -1,0 +1,209 @@
+/* =========================================================
+   MODO NAVIDAD
+   - En datos.js:  navidad: "auto"  (prende solo del 1/12 al 6/1)
+                   navidad: "si"    (siempre)    ·   "no" (nunca)
+   - Tecla N: prende / apaga en esta tele (queda guardado).
+   - Desde el control: botón NAVIDAD (SÍ / NO / AUTO).
+   - Con el modo apagado no se dibuja nada: el cartel queda igual.
+   ========================================================= */
+(function () {
+  "use strict";
+
+  const CLAVE = "cartelNavidad"; // "si" | "no" | (vacío = lo que diga datos.js)
+
+  function preferencia() {
+    let local = null;
+    try { local = localStorage.getItem(CLAVE); } catch (e) {}
+    if (local === "si" || local === "no") return local;
+    const d = window.CARTEL && window.CARTEL.navidad;
+    if (d === true || d === "si") return "si";
+    if (d === false || d === "no") return "no";
+    return "auto";
+  }
+
+  function esTemporada(f) {
+    f = f || new Date();
+    const mes = f.getMonth() + 1;
+    const dia = f.getDate();
+    return mes === 12 || (mes === 1 && dia <= 6);
+  }
+
+  function debeEstar() {
+    const p = preferencia();
+    return p === "si" || (p === "auto" && esTemporada());
+  }
+
+  /* ---------- Armado (una sola vez, la primera vez que se prende) ---------- */
+
+  let armado = false;
+
+  // Arbolito de 9 x 11 LEDs:  . apagado · h hoja · b bolita · e estrella · t tronco
+  const ARBOL = [
+    "....e....",
+    "...eee...",
+    "....h....",
+    "...hbh...",
+    "..hhhbh..",
+    "..bhhhh..",
+    ".hhhbhhb.",
+    ".hbhhhhh.",
+    "hhhhbhhbh",
+    "....t....",
+    "...ttt...",
+  ];
+  const COLORES_BOLITA = ["r", "a", "z", "m"];
+  const COLORES_LUZ = ["#ff2020", "#00d636", "#ffc400", "#2b8bff", "#ff40d0"];
+
+  function arbolHTML() {
+    let n = 0;
+    return ARBOL.join("")
+      .split("")
+      .map((c) => {
+        if (c === ".") return "<span></span>";
+        if (c === "b") {
+          const col = COLORES_BOLITA[n % COLORES_BOLITA.length];
+          const d = ((n++ * 0.37) % 2.4).toFixed(2);
+          return `<span class="b ${col}" style="--d:-${d}s"></span>`;
+        }
+        return `<span class="${c}"></span>`;
+      })
+      .join("");
+  }
+
+  function guirnalda(cantidad) {
+    const luces = Array.from({ length: cantidad }, (_, i) => {
+      const c = COLORES_LUZ[i % COLORES_LUZ.length];
+      const d = i % 2 ? "-0.9s" : "0s"; // titilan en dos grupos, como las de verdad
+      return `<span class="luz" style="--c:${c};--d:${d}"></span>`;
+    }).join("");
+    const g = document.createElement("div");
+    g.className = "guirnalda";
+    g.innerHTML = `<div class="cable"></div><div class="luces">${luces}</div>`;
+    return g;
+  }
+
+  function armar() {
+    if (armado) return;
+    armado = true;
+
+    const cabezal = document.getElementById("cabezal");
+    const pie = document.getElementById("pie");
+
+    const adorno = document.createElement("div");
+    adorno.id = "navidadAdorno";
+    adorno.innerHTML = `<div class="arbol-led">${arbolHTML()}</div>
+      <div class="felices"><span>FELICES</span><span>FIESTAS</span></div>`;
+    if (cabezal) {
+      cabezal.appendChild(adorno);
+      cabezal.appendChild(guirnalda(34));
+    }
+    if (pie) pie.appendChild(guirnalda(34));
+
+    const lienzo = document.createElement("canvas");
+    lienzo.id = "nieve";
+    document.body.appendChild(lienzo);
+    nieve.lienzo = lienzo;
+  }
+
+  /* ---------- Nieve (suave, detrás de los datos) ---------- */
+
+  const nieve = { lienzo: null, copos: [], andando: false, ultimo: 0 };
+
+  function medir() {
+    const c = nieve.lienzo;
+    if (!c) return;
+    const r = Math.min(window.devicePixelRatio || 1, 1.5);
+    c.width = Math.round(innerWidth * r);
+    c.height = Math.round(innerHeight * r);
+    const cantidad = Math.round(Math.min(70, (innerWidth * innerHeight) / 26000));
+    nieve.copos = Array.from({ length: cantidad }, () => nuevoCopo(true));
+  }
+
+  function nuevoCopo(cualquierAltura) {
+    const c = nieve.lienzo;
+    return {
+      x: Math.random() * c.width,
+      y: cualquierAltura ? Math.random() * c.height : -10,
+      r: (1.2 + Math.random() * 2.6) * (c.width / innerWidth),
+      v: 0.25 + Math.random() * 0.55,
+      fase: Math.random() * Math.PI * 2,
+      a: 0.45 + Math.random() * 0.45,
+    };
+  }
+
+  function cuadro(t) {
+    if (!nieve.andando) return;
+    requestAnimationFrame(cuadro);
+    if (t - nieve.ultimo < 33) return; // ~30 cuadros por segundo alcanza
+    const dt = Math.min((t - nieve.ultimo) / 16.7, 4);
+    nieve.ultimo = t;
+
+    const c = nieve.lienzo;
+    const ctx = c.getContext("2d");
+    ctx.clearRect(0, 0, c.width, c.height);
+    const escala = c.width / innerWidth;
+    for (const k of nieve.copos) {
+      k.fase += 0.012 * dt;
+      k.y += k.v * dt * escala;
+      k.x += Math.sin(k.fase) * 0.35 * dt * escala;
+      if (k.y > c.height + 10) Object.assign(k, nuevoCopo(false));
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(170, 190, 212, ${k.a})`;
+      ctx.arc(k.x, k.y, k.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function arrancarNieve() {
+    if (nieve.andando || !nieve.lienzo) return;
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    medir();
+    nieve.andando = true;
+    requestAnimationFrame(cuadro);
+  }
+  function pararNieve() {
+    nieve.andando = false;
+    if (nieve.lienzo) nieve.lienzo.getContext("2d").clearRect(0, 0, nieve.lienzo.width, nieve.lienzo.height);
+  }
+  window.addEventListener("resize", () => nieve.andando && medir());
+
+  /* ---------- Prender / apagar ---------- */
+
+  function aplicar() {
+    const si = debeEstar();
+    if (si) armar();
+    document.body.classList.toggle("navidad", si);
+    if (si) arrancarNieve();
+    else pararNieve();
+  }
+
+  // valor: "si" | "no" | "auto"  (sin valor = alternar)
+  function poner(valor) {
+    if (valor !== "si" && valor !== "no" && valor !== "auto") valor = debeEstar() ? "no" : "si";
+    try {
+      if (valor === "auto") localStorage.removeItem(CLAVE);
+      else localStorage.setItem(CLAVE, valor);
+    } catch (e) {}
+    aplicar();
+    if (window.cartel && window.cartel.aviso) {
+      const txt = valor === "auto"
+        ? `Navidad en automático ${debeEstar() ? "(prendido)" : "(apagado)"}`
+        : `Modo Navidad ${valor === "si" ? "prendido 🎄" : "apagado"}`;
+      window.cartel.aviso(txt, "info", 3000);
+    }
+    if (window.remoto && window.remoto.informar) window.remoto.informar();
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest && e.target.closest('[contenteditable="true"]')) return;
+    if (e.key.toLowerCase() === "n") poner();
+  });
+
+  aplicar();
+  setInterval(() => preferencia() === "auto" && aplicar(), 60 * 60 * 1000); // pasa sola el 1/12 y el 7/1
+
+  window.navidad = {
+    poner,
+    datos: () => ({ activo: debeEstar(), modo: preferencia() }),
+  };
+})();

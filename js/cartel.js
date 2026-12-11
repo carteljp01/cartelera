@@ -5,6 +5,7 @@
    - Funciona sin internet (sw.js guarda una copia en la PC)
    - Se actualiza solo cuando hay cambios publicados
    Teclas:  P = pausar / editar   ·   A = buscar actualización ya
+            N = modo Navidad (ver navidad.js)
             M = música sí/no      ·   + / - = volumen (ver radio.js)
    ========================================================= */
 (function () {
@@ -309,7 +310,7 @@
     document.body.classList.toggle("pausado", pausado);
     if (pausado) {
       aviso(
-        `⏸ PAUSADO — MODO EDICIÓN<small>Clic en un dato para cambiarlo · P para seguir · A para buscar actualización · M música · +/- volumen<br>${estadoConexion()}${window.radio ? "<br>" + window.radio.estado() : ""}</small>`
+        `⏸ PAUSADO — MODO EDICIÓN<small>Clic en un dato para cambiarlo · P para seguir · A para buscar actualización · M música · +/- volumen · N Navidad<br>${estadoConexion()}${window.radio ? "<br>" + window.radio.estado() : ""}</small>`
       );
     } else {
       aviso("");
@@ -327,7 +328,7 @@
      publicados con los que se están mostrando. Si cambió algo,
      recarga la página sola. Si no hay internet, no hace nada. */
 
-  const ARCHIVOS = ["datos.js", "js/cartel.js", "js/radio.js", "js/remoto.js", "css/cartel.css", "index.html"];
+  const ARCHIVOS = ["datos.js", "js/cartel.js", "js/radio.js", "js/remoto.js", "js/navidad.js", "css/cartel.css", "css/navidad.css", "index.html"];
   let huella = null;
 
   async function leerPublicado() {
