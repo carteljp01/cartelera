@@ -4,6 +4,8 @@
                    navidad: "si"    (siempre)    ·   "no" (nunca)
    - Tecla N: prende / apaga en esta tele (queda guardado).
    - Cada 4 minutos cruza el trineo de Papá Noel (T = que pase ya).
+   - Cada tanto, en SALIDAS, Santa camina sobre las tarifas y mira los horarios (S = ya).
+   - Nunca aparecen el trineo y Santa a la vez.
    - Desde el control: botón NAVIDAD (SÍ / NO / AUTO).
    - Con el modo apagado no se dibuja nada: el cartel queda igual.
    ========================================================= */
@@ -186,6 +188,7 @@
   }
 
   function volar() {
+    if (santa.andando) { setTimeout(volar, 20 * 1000); return; } // nunca los dos a la vez
     if (volando || !debeEstar() || !trineo || !trineo.animate) return;
     if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     volando = true;
@@ -212,7 +215,130 @@
       trineo.classList.remove("volando");
       volando = false;
       haciaDerecha = !haciaDerecha;
+      finTrineo = Date.now();
     };
+  }
+  let finTrineo = 0;
+
+  /* ---------- Santa caminando sobre las tarifas ----------
+     Solo con la pantalla de SALIDAS: entra por la derecha, se frena antes
+     de tapar un horario, los mira un rato y se vuelve por donde vino. */
+
+  const MINUTOS_ENTRE_PASEOS = 4;
+  const SEGUNDOS_MIRANDO = 7;
+  const santa = { el: null, andando: false, x: 0, meta: 0, estado: "", desde: 0, ultimo: Date.now() - 2.5 * 60 * 1000 };
+  let salidasDesde = 0;
+
+  function armarSanta() {
+    if (santa.el) return;
+    santa.el = document.createElement("div");
+    santa.el.id = "santaPie";
+    santa.el.innerHTML = '<div class="sprite"></div>';
+    document.body.appendChild(santa.el);
+  }
+
+  function enSalidas() {
+    const activo = document.querySelector(".panel.activo");
+    return !!activo && activo.dataset.tipo === "salidas" && !document.querySelector(".panel.sale, .panel.entra");
+  }
+
+  function hayAlerta() {
+    const a = document.getElementById("alerta");
+    return a && !a.hidden;
+  }
+
+  // Hasta dónde puede llegar sin tapar ningún horario de las filas que tiene al lado
+  function calcularMeta(ancho, alto) {
+    const pie = document.getElementById("pie");
+    const piso = pie ? pie.getBoundingClientRect().top : innerHeight * 0.77;
+    const techo = piso - alto;
+    let derecha = 0;
+    document.querySelectorAll(".panel.activo .fila").forEach((fila) => {
+      const r = fila.getBoundingClientRect();
+      if (r.bottom <= techo || r.top >= piso) return; // fila que no queda a su altura
+      fila.querySelectorAll(".hora, .destino").forEach((h) => {
+        derecha = Math.max(derecha, h.getBoundingClientRect().right);
+      });
+    });
+    return derecha + innerHeight * 0.025; // un pasito de distancia
+  }
+
+  function pasearSanta(forzar) {
+    if (!debeEstar() || santa.andando || volando || hayAlerta()) return false;
+    if (!enSalidas()) return false;
+    armarSanta();
+    const el = santa.el;
+    el.className = "visible camina";
+    const ancho = el.offsetWidth;
+    const alto = el.offsetHeight;
+    const meta = calcularMeta(ancho, alto);
+    if (meta + ancho > innerWidth - 10) { el.className = ""; return false; } // no hay lugar
+    santa.andando = true;
+    santa.x = innerWidth + 10;
+    santa.meta = meta;
+    santa.estado = "entra";
+    santa.desde = performance.now();
+    santa.ultimo = Date.now();
+    el.style.transform = `translateX(${santa.x}px)`;
+    requestAnimationFrame(pasoSanta);
+    return true;
+  }
+
+  let tAnterior = 0;
+  function pasoSanta(t) {
+    if (!santa.andando) return;
+    const dt = Math.min(t - (tAnterior || t), 50) / 1000;
+    tAnterior = t;
+    const el = santa.el;
+    const velocidad = innerHeight * 0.13; // px por segundo, paso tranquilo
+
+    // si cambió la pantalla o apareció un aviso, se va enseguida
+    if (santa.estado !== "sale" && (!enSalidas() || hayAlerta() || !debeEstar())) {
+      santa.estado = "sale";
+      el.className = "visible camina derecha";
+    }
+
+    if (santa.estado === "entra") {
+      santa.x -= velocidad * dt;
+      if (santa.x <= santa.meta) {
+        santa.x = santa.meta;
+        santa.estado = "mira";
+        santa.desde = t;
+        el.className = "visible mira";
+      }
+    } else if (santa.estado === "mira") {
+      if (t - santa.desde > SEGUNDOS_MIRANDO * 1000) {
+        santa.estado = "sale";
+        el.className = "visible camina derecha";
+      }
+    } else if (santa.estado === "sale") {
+      santa.x += velocidad * dt;
+      if (santa.x > innerWidth + 10) {
+        el.className = "";
+        santa.andando = false;
+        tAnterior = 0;
+        return;
+      }
+    }
+    el.style.transform = `translateX(${Math.round(santa.x)}px)`;
+    requestAnimationFrame(pasoSanta);
+  }
+
+  // Revisa cada 2 segundos si es buen momento para que salga Santa
+  setInterval(() => {
+    if (!enSalidas()) { salidasDesde = 0; return; }
+    if (!salidasDesde) salidasDesde = Date.now();
+    const recienEmpezo = Date.now() - salidasDesde > 1500 && Date.now() - salidasDesde < 15000;
+    const toca = Date.now() - santa.ultimo > MINUTOS_ENTRE_PASEOS * 60 * 1000;
+    const trineoLejos = Date.now() - finTrineo > 30 * 1000;
+    if (recienEmpezo && toca && trineoLejos) pasearSanta();
+  }, 2000);
+
+  function santaAhora() {
+    if (santa.andando) return;
+    if (!pasearSanta(true) && window.cartel && window.cartel.aviso) {
+      window.cartel.aviso(enSalidas() ? "Santa no puede salir ahora" : "Santa sale solo en la pantalla de Salidas", "info", 3000);
+    }
   }
 
   /* ---------- Prender / apagar ---------- */
@@ -247,6 +373,7 @@
     const k = e.key.toLowerCase();
     if (k === "n") poner();
     if (k === "t") volar(); // T = que pase el trineo ahora
+    if (k === "s") santaAhora(); // S = que salga Santa caminando (solo en Salidas)
   });
 
   aplicar();
@@ -257,6 +384,7 @@
   window.navidad = {
     poner,
     trineo: volar,
+    santa: santaAhora,
     datos: () => ({ activo: debeEstar(), modo: preferencia() }),
   };
 })();

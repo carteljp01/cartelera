@@ -253,6 +253,7 @@
           <button data-nav="auto">AUTO</button>
         </div>
         <button class="secundario" id="trineoBtn">🛷 QUE PASE EL TRINEO</button>
+        <button class="secundario" id="santaBtn">🎅 QUE SALGA SANTA (EN SALIDAS)</button>
       </div>
     </section>
 
@@ -509,6 +510,7 @@
       b.onclick = () => enviar("navidad", b.dataset.nav,
         b.dataset.nav === "si" ? "Prendiendo Navidad" : b.dataset.nav === "no" ? "Apagando Navidad" : "Navidad en automático");
     });
+    $("santaBtn").onclick = () => enviar("santa", true, "Santa sale en Salidas");
     $("trineoBtn").onclick = () => enviar("trineo", true, "Ahí va el trineo");
     // Alerta grande
     let color = "rojo";
