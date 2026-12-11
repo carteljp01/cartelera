@@ -190,8 +190,8 @@
     if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     volando = true;
 
-    const ancho = trineo.offsetWidth || innerHeight * 0.24; // antes de mostrarse mide 0
-    const fuera = Math.max(ancho, innerHeight * 0.3) + 20;
+    const ancho = trineo.offsetWidth || innerHeight * 0.44; // antes de mostrarse mide 0
+    const fuera = Math.max(ancho, innerHeight * 0.5) + 20;
     const desde = haciaDerecha ? -fuera : innerWidth + 20;
     const hasta = haciaDerecha ? innerWidth + 20 : -fuera;
     // altura: por el medio de los horarios, un poco distinta cada vez

@@ -122,13 +122,13 @@ body.navidad #navidadAdorno { display: flex; align-items: center; gap: 1.8vh; }
 #trineo.volando { display: block; }
 #trineo img {
   display: block;
-  height: 8vh;            /* el mismo alto que "FELICES FIESTAS" */
+  height: 15vh;           /* grande como para que se distinga de lejos */
   width: auto;
   image-rendering: pixelated;
   animation: galope 0.9s ease-in-out infinite alternate;
 }
 #trineo.derecha img { transform: scaleX(-1); } /* los renos miran para donde va */
-@keyframes galope { to { translate: 0 -1.2vh; } }
+@keyframes galope { to { translate: 0 -1.8vh; } }
 
 /* ---------- Si alguien prefiere sin animaciones ---------- */
 @media (prefers-reduced-motion: reduce) {
