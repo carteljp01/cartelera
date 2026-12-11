@@ -181,7 +181,7 @@
     if (trineo) return;
     trineo = document.createElement("div");
     trineo.id = "trineo";
-    trineo.innerHTML = '<img src="img/trineo.png" alt="">';
+    trineo.innerHTML = '<div class="sprite"></div>';
     document.body.appendChild(trineo);
   }
 

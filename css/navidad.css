@@ -120,14 +120,23 @@ body.navidad #navidadAdorno { display: flex; align-items: center; gap: 1.8vh; }
   will-change: transform;
 }
 #trineo.volando { display: block; }
-#trineo img {
-  display: block;
+/* img/trineo-sprites.png tiene 4 cuadros uno al lado del otro (patas en distintas posiciones) */
+#trineo .sprite {
   height: 15vh;           /* grande como para que se distinga de lejos */
-  width: auto;
+  aspect-ratio: 139 / 50; /* proporción de un cuadro */
+  background: url(../img/trineo-sprites.png) 0 0 / 400% 100% no-repeat;
   image-rendering: pixelated;
-  animation: galope 0.9s ease-in-out infinite alternate;
+  animation: patas 0.5s infinite, galope 0.9s ease-in-out infinite alternate;
 }
-#trineo.derecha img { transform: scaleX(-1); } /* los renos miran para donde va */
+#trineo.derecha .sprite { transform: scaleX(-1); } /* los renos miran para donde va */
+@keyframes patas {
+  0%   { background-position-x: 0%; }
+  25%  { background-position-x: 33.333%; }
+  50%  { background-position-x: 66.667%; }
+  75%  { background-position-x: 100%; }
+  100% { background-position-x: 100%; }
+}
+#trineo .sprite { animation-timing-function: steps(1), ease-in-out; }
 @keyframes galope { to { translate: 0 -1.8vh; } }
 
 /* ---------- Si alguien prefiere sin animaciones ---------- */
