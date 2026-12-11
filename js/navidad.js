@@ -124,18 +124,94 @@
     return { pino: txt(g), luzA: txt(luzA), luzB: txt(luzB) };
   }
   const TRAMO = dibujarTramo();
+  // Estilo de las guirnaldas de arriba y de las tarifas: "recta", "trenzada" o "panza"
+  const ESTILO_ARRIBA = "recta";
+  const ESTILO_ABAJO = "recta";
   const COLORES_TRAMO = { a: "#0b4d1f", b: "#17702f", c: "#3fae45", d: "#b8f07a" };
   const COLORES_LUCES = { r: "#ff2a2a", g: "#22e05a", y: "#ffd400", z: "#3a9bff", m: "#ff4fd8", w: "#ffffff" };
   const FONDO_TRAMO = comoFondo(pixeles(TRAMO.pino, COLORES_TRAMO));
   const FONDO_LUZ_A = comoFondo(pixeles(TRAMO.luzA, COLORES_LUCES));
   const FONDO_LUZ_B = comoFondo(pixeles(TRAMO.luzB, COLORES_LUCES));
 
-  function guirnalda() {
+  /* Guirnalda RECTA: una tira de pino derecha (24 x 8 píxeles por tramo) */
+  function dibujarRecta() {
+    const g = Array.from({ length: 8 }, () => Array(24).fill("."));
+    const luzA = Array.from({ length: 8 }, () => Array(24).fill("."));
+    const luzB = Array.from({ length: 8 }, () => Array(24).fill("."));
+    let semilla = 11;
+    const azar = () => ((semilla = (semilla * 1103515245 + 12345) % 2147483648) / 2147483648);
+    for (let x = 0; x < 24; x++) {
+      for (let y = 1; y <= 6; y++) {
+        const borde = y === 1 || y === 6;
+        if (borde) { if (azar() < 0.5) g[y][x] = "c"; continue; }
+        const r = azar();
+        g[y][x] = r < 0.35 ? "a" : r < 0.75 ? "b" : r < 0.92 ? "c" : "d";
+      }
+    }
+    [[3, "r"], [9, "y"], [15, "z"], [21, "g"]].forEach(([x, c], i) => {
+      const capa = i % 2 ? luzB : luzA;
+      capa[3][x] = "w"; capa[3][x + 1] = c; capa[4][x] = c; capa[4][x + 1] = c;
+    });
+    const txt = (m) => m.map((f) => f.join(""));
+    return { pino: txt(g), luzA: txt(luzA), luzB: txt(luzB) };
+  }
+
+  /* Guirnalda TRENZADA: pino verde y una tira dorada que se enroscan (24 x 8) */
+  function dibujarTrenzada() {
+    const g = Array.from({ length: 8 }, () => Array(24).fill("."));
+    const luzA = Array.from({ length: 8 }, () => Array(24).fill("."));
+    const luzB = Array.from({ length: 8 }, () => Array(24).fill("."));
+    let semilla = 5;
+    const azar = () => ((semilla = (semilla * 1103515245 + 12345) % 2147483648) / 2147483648);
+    for (let x = 0; x < 24; x++) {
+      const f = (2 * Math.PI * x) / 12;
+      const y1 = 3.5 + 2 * Math.sin(f);        // hebra de pino
+      const y2 = 3.5 - 2 * Math.sin(f);        // hebra dorada
+      const pinoAdelante = Math.cos(f) > 0;    // se van cruzando por delante y por detrás
+      const pintarPino = () => {
+        for (let y = Math.round(y1 - 1.5); y <= Math.round(y1 + 1.5); y++) {
+          if (y < 0 || y > 7) continue;
+          const r = azar();
+          g[y][x] = r < 0.4 ? "a" : r < 0.8 ? "b" : "c";
+        }
+      };
+      const pintarOro = () => {
+        for (let y = Math.round(y2 - 0.5); y <= Math.round(y2 + 0.5); y++) {
+          if (y < 0 || y > 7) continue;
+          g[y][x] = azar() < 0.3 ? "O" : "o";
+        }
+      };
+      if (pinoAdelante) { pintarOro(); pintarPino(); } else { pintarPino(); pintarOro(); }
+    }
+    [[2, "r"], [8, "z"], [14, "m"], [20, "g"]].forEach(([x, c], i) => {
+      const capa = i % 2 ? luzB : luzA;
+      const y = Math.round(3.5 + 2 * Math.sin((2 * Math.PI * x) / 12));
+      capa[y][x] = "w"; capa[y][x + 1] = c;
+    });
+    const txt = (m) => m.map((f) => f.join(""));
+    return { pino: txt(g), luzA: txt(luzA), luzB: txt(luzB) };
+  }
+
+  const COLORES_TIRA = Object.assign({}, COLORES_TRAMO, { o: "#e8b10e", O: "#fff0a0" });
+  const ESTILOS = {
+    panza: { pino: FONDO_TRAMO, a: FONDO_LUZ_A, b: FONDO_LUZ_B },
+  };
+  [["recta", dibujarRecta()], ["trenzada", dibujarTrenzada()]].forEach(([nombre, t]) => {
+    ESTILOS[nombre] = {
+      pino: comoFondo(pixeles(t.pino, COLORES_TIRA)),
+      a: comoFondo(pixeles(t.luzA, COLORES_LUCES)),
+      b: comoFondo(pixeles(t.luzB, COLORES_LUCES)),
+    };
+  });
+
+  function guirnalda(estilo) {
+    estilo = ESTILOS[estilo] ? estilo : "panza";
+    const e = ESTILOS[estilo];
     const g = document.createElement("div");
-    g.className = "guirnalda";
-    g.style.setProperty("--tramo", FONDO_TRAMO);
-    g.style.setProperty("--luz-a", FONDO_LUZ_A);
-    g.style.setProperty("--luz-b", FONDO_LUZ_B);
+    g.className = "guirnalda " + estilo;
+    g.style.setProperty("--tramo", e.pino);
+    g.style.setProperty("--luz-a", e.a);
+    g.style.setProperty("--luz-b", e.b);
     g.innerHTML = '<div class="pino"></div><div class="luces a"></div><div class="luces b"></div>';
     return g;
   }
@@ -294,9 +370,9 @@
       <div class="felices"><span>FELICES</span><span>FIESTAS</span></div>`;
     if (cabezal) {
       cabezal.appendChild(adorno);
-      cabezal.appendChild(guirnalda());
+      cabezal.appendChild(guirnalda(ESTILO_ARRIBA));
     }
-    if (pie) pie.appendChild(guirnalda());
+    if (pie) pie.appendChild(guirnalda(ESTILO_ABAJO));
     armarChirimbolos();
     capaBrillos = document.createElement("div");
     capaBrillos.id = "brillos";

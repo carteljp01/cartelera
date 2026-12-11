@@ -85,6 +85,16 @@ body.navidad #navidadAdorno { display: flex; align-items: center; gap: 1.8vh; }
 .guirnalda .luces.b { background-image: var(--luz-b); filter: drop-shadow(0 0 0.5vh #fff6); animation: titilaLuz 1.8s steps(1) infinite -0.9s; }
 @keyframes titilaLuz { 50% { opacity: 0.15; } }
 
+/* recta y trenzada: tira finita de 8 píxeles de alto, 20 tramos a lo ancho */
+.guirnalda.recta,
+.guirnalda.trenzada { height: calc(100vw / 20 * 8 / 24); }
+.guirnalda.recta .pino, .guirnalda.recta .luces,
+.guirnalda.trenzada .pino, .guirnalda.trenzada .luces { background-size: 5% 100%; }
+#cabezal .guirnalda.recta,
+#cabezal .guirnalda.trenzada { top: calc(100% - 1.3vh); }
+#pie .guirnalda.recta,
+#pie .guirnalda.trenzada { top: 0; }
+
 /* la del cabezal ocupa el lugar de la línea naranja de arriba de los horarios */
 #cabezal .guirnalda { top: calc(100% - 3.4vh); }
 body.navidad .separador { background: none; }
