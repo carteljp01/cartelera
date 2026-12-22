@@ -12,6 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Cartel COT">
   <script src="datos.js"></script>
+  <script src="js/canal.js"></script>
   <style>
     @font-face { font-family: "bigdots"; src: url(fonts/bigdots/BigDots.ttf); }
     @font-face { font-family: "triad"; src: url(fonts/triad/Triad_xs.ttf); }
@@ -290,7 +291,6 @@
   <script>
   (function () {
     "use strict";
-    const SERVIDOR = window.CONTROL_SERVIDOR || "https://ntfy.sh";
     const CLAVE = "cartelControl";
     const $ = (id) => document.getElementById(id);
 
@@ -311,8 +311,7 @@
     };
     if (!secreto) { document.body.classList.add("sin-codigo"); return; }
 
-    const canalOrdenes = `${SERVIDOR}/${encodeURIComponent(secreto)}`;
-    const canalEstado = `${SERVIDOR}/${encodeURIComponent(secreto)}-estado`;
+    let canal = null;
 
     let ultimo = null;        // último estado recibido de la tele
     let ultimoMomento = 0;
@@ -327,11 +326,10 @@
 
     async function enviar(cmd, valor, texto) {
       try {
-        const r = await fetch(canalOrdenes, { method: "POST", body: JSON.stringify({ cmd, valor }) });
-        if (!r.ok) throw new Error(r.status);
+        await canal.enviar("orden", { cmd, valor });
         if (texto) toast(texto);
       } catch (e) {
-        toast("No se pudo enviar. ¿Tenés internet?");
+        toast(navigator.onLine ? "No se pudo enviar. Probá de nuevo en unos segundos." : "Este celular no tiene internet.");
       }
     }
 
@@ -470,18 +468,19 @@
 
     /* ---------- Escuchar a la tele ---------- */
 
-    const fuente = new EventSource(`${canalEstado}/sse?since=30m`);
-    fuente.onmessage = (ev) => {
-      try {
-        const m = JSON.parse(ev.data);
-        if (m.event !== "message") return;
-        ultimo = JSON.parse(m.message);
-        ultimoMomento = m.time * 1000;
+    canal = window.abrirCanal(
+      secreto,
+      (tipo, estado) => {
+        if (tipo !== "estado" || !estado) return;
+        ultimo = estado;
+        ultimoMomento = Date.now();
         dibujar();
         dibujarConexion();
-      } catch (e) {}
-    };
-    fuente.onopen = () => enviar("estado");
+      },
+      () => enviar("estado")
+    );
+    // Al volver a la app el celular pudo haber cortado la conexión
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) canal.reconectar(); });
     setInterval(dibujarConexion, 10000);
     // si en 10 s no contestó nada, avisar
     setTimeout(() => { if (!ultimoMomento) { $("sonandoSub").textContent = "La tele no responde."; } }, 10000);

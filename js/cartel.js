@@ -328,7 +328,7 @@
      publicados con los que se están mostrando. Si cambió algo,
      recarga la página sola. Si no hay internet, no hace nada. */
 
-  const ARCHIVOS = ["datos.js", "js/cartel.js", "js/radio.js", "js/remoto.js", "js/navidad.js", "css/cartel.css", "css/navidad.css", "index.html"];
+  const ARCHIVOS = ["datos.js", "js/cartel.js", "js/radio.js", "js/canal.js", "js/remoto.js", "js/navidad.js", "css/cartel.css", "css/navidad.css", "index.html"];
   let huella = null;
 
   async function leerPublicado() {

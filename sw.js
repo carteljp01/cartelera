@@ -11,6 +11,7 @@ const PRECARGA = [
   "./datos.js",
   "./js/cartel.js",
   "./js/radio.js",
+  "./js/canal.js",
   "./js/remoto.js",
   "./js/navidad.js",
   "./css/navidad.css",

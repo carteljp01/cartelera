@@ -1,7 +1,7 @@
 /* =========================================================
    Control remoto del cartel (lado de la tele)
    - Escucha órdenes que manda control.html desde el celular.
-   - Usa ntfy.sh (gratis) con un canal de nombre secreto.
+   - Se comunica por js/canal.js, con un canal de nombre secreto.
    - El secreto NO está en GitHub: se carga una sola vez abriendo
        carteljp01.github.io/cartelera/?control=EL_SECRETO
      y queda guardado en esta PC.
@@ -9,7 +9,6 @@
 (function () {
   "use strict";
 
-  const SERVIDOR = window.CONTROL_SERVIDOR || "https://ntfy.sh";
   const CLAVE = "cartelControl";
 
   // ?control=xxxx  → guardar y limpiar la barra de direcciones
@@ -26,10 +25,9 @@
 
   let secreto = null;
   try { secreto = localStorage.getItem(CLAVE); } catch (e) {}
-  if (!secreto || !location.protocol.startsWith("http")) return;
+  if (!secreto || !location.protocol.startsWith("http") || !window.abrirCanal) return;
 
-  const canalOrdenes = `${SERVIDOR}/${encodeURIComponent(secreto)}`;
-  const canalEstado = `${SERVIDOR}/${encodeURIComponent(secreto)}-estado`;
+  let canal = null;
 
   /* ---------- Contar a qué está la tele ---------- */
 
@@ -51,8 +49,7 @@
       const f = foto();
       const firma = JSON.stringify(Object.assign({}, f, { hora: "" }));
       if (!forzar && firma === ultimoEnviado) return;
-      ultimoEnviado = firma;
-      fetch(canalEstado, { method: "POST", body: JSON.stringify(f) }).catch(() => {});
+      canal.enviar("estado", f).then(() => (ultimoEnviado = firma)).catch(() => {});
     }, 1200);
   }
 
@@ -91,29 +88,12 @@
     }
   }
 
-  let fuente = null;
-  function conectar() {
-    if (fuente) fuente.close();
-    fuente = new EventSource(`${canalOrdenes}/sse`);
-    fuente.onmessage = (ev) => {
-      try {
-        const m = JSON.parse(ev.data);
-        if (m.event !== "message") return;
-        const orden = JSON.parse(m.message);
-        // descarta órdenes viejas (más de 2 minutos)
-        if (m.time && Date.now() / 1000 - m.time > 120) return;
-        ejecutar(orden);
-      } catch (e) {}
-    };
-    // EventSource reintenta solo; si el navegador lo cierra, lo reabrimos
-    fuente.onerror = () => {
-      if (fuente.readyState === EventSource.CLOSED) setTimeout(conectar, 30000);
-    };
-  }
-
-  conectar();
-  window.addEventListener("online", () => setTimeout(conectar, 3000));
-  setTimeout(() => informar(true), 8000);
+  // Al conectarse (o reconectarse) le cuenta al celular a qué está
+  canal = window.abrirCanal(
+    secreto,
+    (tipo, orden) => { if (tipo === "orden" && orden) ejecutar(orden); },
+    () => informar(true)
+  );
 
   window.remoto = { informar: () => informar(false) };
 })();
