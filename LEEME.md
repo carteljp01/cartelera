@@ -43,6 +43,7 @@
 - **Tarifas desde el control**: cambiar precios o nombres al instante (queda guardado en esa tele). "Volver a las de GitHub" deshace. Para dejarlo fijo, cargarlo en `datos.js`.
 - **Aviso en la tele**: tapa todo el recuadro de horarios (rojo = alerta, naranja = aviso). Duración: 1, 5, 15, 30 min, 1 hora o hasta quitarlo.
   Si la tele se recarga, el aviso sigue hasta que vence. Se quita con QUITAR AVISO.
+- **Avisos programados**: se cargan en `datos.js` (lista `avisos`). Aparecen unos segundos cada tantos minutos y se apagan solos en la fecha `hasta`. En el control, **DEJAR FIJO** deja uno puesto (los demás siguen apareciendo en su turno) y **SACAR FIJO** lo devuelve a la rotación.
 - Usa Supabase Realtime (proyecto conectatumundo, ver `js/canal.js`) con un código secreto. **El código no está en GitHub**:
   - En la tele se abre una sola vez: `carteljp01.github.io/cartelera/?control=CÓDIGO`
   - En el celular: `carteljp01.github.io/cartelera/control.html?c=CÓDIGO`

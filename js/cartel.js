@@ -18,11 +18,15 @@
   }
 
   const CLAVE_EDICIONES = "cartelEdiciones";
-  const FIRMA = JSON.stringify(ORIGINAL);
+  // Los avisos van aparte: agregar o sacar uno no borra las tarifas editadas en la tele
+  const AVISOS = Array.isArray(ORIGINAL.avisos) ? ORIGINAL.avisos : [];
+  const BASE = clonar(ORIGINAL);
+  delete BASE.avisos;
+  const FIRMA = JSON.stringify(BASE);
   const EN_LINEA_POSIBLE = location.protocol.startsWith("http");
   const MINUTOS_ENTRE_CHEQUEOS = 5;
 
-  let datos = cargarEdiciones() || clonar(ORIGINAL);
+  let datos = cargarEdiciones() || clonar(BASE);
   let pausado = false;
   let indice = 0;
   let enTransicion = false;
@@ -176,7 +180,7 @@
   // Descarta todos los cambios hechos en esta pantalla y vuelve a datos.js
   function volverAGithub() {
     try { localStorage.removeItem(CLAVE_EDICIONES); } catch (e) {}
-    datos = clonar(ORIGINAL);
+    datos = clonar(BASE);
     dibujar();
     aviso("Precios restablecidos ✓", "info", 3000);
     informar();
@@ -262,6 +266,7 @@
     try { localStorage.removeItem(CLAVE_ALERTA); } catch (e) {}
     const el = document.getElementById("alerta");
     if (el) el.hidden = true;
+    pintarProgramado(true); // si hay un aviso fijo, vuelve a verse
     informar();
   }
 
@@ -290,11 +295,80 @@
       t.style.fontSize = tam + "vh";
     }
   }
-  window.addEventListener("resize", () => alertaActual && mostrarAlerta());
+  window.addEventListener("resize", () => (alertaActual ? mostrarAlerta() : pintarProgramado(true)));
 
   function restaurarAlerta() {
     try { alertaActual = JSON.parse(localStorage.getItem(CLAVE_ALERTA)); } catch (e) { alertaActual = null; }
     if (alertaActual) mostrarAlerta();
+  }
+
+  /* ---------------- Avisos programados (datos.js → avisos) ----------------
+     Cada aviso aparece unos segundos cada tantos minutos hasta su fecha
+     "hasta". Desde el control se puede dejar uno fijo: queda puesto y los
+     demás siguen apareciendo en su turno.
+     Prioridad: alerta del control > aviso de turno > aviso fijo > horarios. */
+
+  const CLAVE_FIJO = "cartelAvisoFijo";
+  let avisoDeTurno = null;
+  let textoFijo = null;
+  let programadoPintado = null;
+  try { textoFijo = localStorage.getItem(CLAVE_FIJO); } catch (e) {}
+
+  const fecha = (t) => new Date(String(t).trim().replace(" ", "T")).getTime();
+  const vigente = (a) =>
+    !!a && !!a.texto &&
+    (!a.hasta || Date.now() <= fecha(a.hasta)) &&
+    (!a.desde || Date.now() >= fecha(a.desde));
+  const avisosVigentes = () => AVISOS.filter(vigente);
+  const avisoFijo = () => avisosVigentes().find((a) => a.texto === textoFijo) || null;
+
+  function pintarProgramado(forzar) {
+    if (alertaActual) { programadoPintado = null; return; }
+    const a = avisoDeTurno || avisoFijo();
+    if (a === programadoPintado && !forzar) return;
+    programadoPintado = a;
+    const el = document.getElementById("alerta");
+    el.hidden = !a;
+    if (!a) return;
+    el.className = a.color === "naranja" ? "naranja" : "rojo";
+    const t = document.getElementById("alertaTexto");
+    t.textContent = a.texto;
+    ajustarTexto(t);
+  }
+
+  function turnoDe(a) {
+    if (!vigente(a) || alertaActual || pausado || editando()) return;
+    if (a.texto === textoFijo) return; // ya está puesto
+    if (avisoDeTurno) { setTimeout(() => turnoDe(a), 5000); return; }
+    avisoDeTurno = a;
+    pintarProgramado();
+    setTimeout(() => { avisoDeTurno = null; pintarProgramado(); }, (Number(a.segundos) || 15) * 1000);
+  }
+
+  // Repartidos en el tiempo, para que se vayan turnando
+  function programarAvisos() {
+    pintarProgramado();
+    const lista = AVISOS.filter((a) => a && a.texto);
+    lista.forEach((a, i) => {
+      const cada = (Number(a.cadaMinutos) || 2) * 60000;
+      setTimeout(() => {
+        turnoDe(a);
+        setInterval(() => turnoDe(a), cada);
+      }, 10000 + (i * cada) / lista.length);
+    });
+    setInterval(() => pintarProgramado(), 10000); // saca el fijo cuando vence
+  }
+
+  // texto = dejar fijo ese aviso · null = que vuelvan a turnarse
+  function fijarAviso(texto) {
+    textoFijo = avisosVigentes().some((a) => a.texto === texto) ? texto : null;
+    try {
+      if (textoFijo) localStorage.setItem(CLAVE_FIJO, textoFijo);
+      else localStorage.removeItem(CLAVE_FIJO);
+    } catch (e) {}
+    avisoDeTurno = null;
+    pintarProgramado();
+    informar();
   }
 
   function estadoConexion() {
@@ -369,7 +443,8 @@
 
   dibujar();
   restaurarAlerta();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => alertaActual && mostrarAlerta());
+  programarAvisos();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => (alertaActual ? mostrarAlerta() : pintarProgramado(true)));
   reloj();
   setInterval(reloj, 1000);
   setInterval(cambiarPantalla, (Number(datos.segundosPorPantalla) || 40) * 1000);
@@ -391,6 +466,7 @@
     pausar: alternarPausa,
     alerta,
     quitarAlerta,
+    fijarAviso,
     ponerTarifas,
     volverAGithub,
     informar,
@@ -398,6 +474,7 @@
       pausado,
       pantalla: indice === 0 ? "Salidas" : "Retornos",
       alerta: alertaActual,
+      avisos: avisosVigentes().map((a) => ({ texto: a.texto, cadaMinutos: Number(a.cadaMinutos) || 2, fijo: a.texto === textoFijo })),
       tarifas: datos.tarifas,
       notaTarifas: datos.notaTarifas || "",
       editado: JSON.stringify(datos) !== FIRMA,

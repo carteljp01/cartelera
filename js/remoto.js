@@ -76,6 +76,7 @@
         return;
       }
       case "quitar-alerta": c.quitarAlerta && c.quitarAlerta(); return;
+      case "aviso-fijo": c.fijarAviso && c.fijarAviso(orden.valor); return;
       case "tarifas": {
         const v = orden.valor || {};
         c.ponerTarifas && c.ponerTarifas(v.tarifas, v.nota);

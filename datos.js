@@ -15,6 +15,26 @@ window.CARTEL = {
   origen: "CHUY",
   segundosPorPantalla: 40,
 
+  // Avisos programados: tapan los horarios unos segundos, cada tantos minutos,
+  // y se apagan solos en la fecha "hasta". Desde el control se puede dejar uno fijo.
+  // Para no tener ninguno: avisos: []
+  avisos: [
+    {
+      texto: "24/12 TURNO DE 20:00 HORAS NO SALE",
+      hasta: "2026-12-24 23:59",
+      cadaMinutos: 2,
+      segundos: 15,
+      color: "rojo", // "rojo" o "naranja"
+    },
+    {
+      texto: "25/12 ÚNICO TURNO DISPONIBLE A LAS 20:00",
+      hasta: "2026-12-25 23:59",
+      cadaMinutos: 2,
+      segundos: 15,
+      color: "rojo",
+    },
+  ],
+
   // Modo Navidad (arbolito, luces y nieve):
   // "auto" = se prende solo del 1 de diciembre al 6 de enero · "si" = siempre · "no" = nunca
   navidad: "auto",

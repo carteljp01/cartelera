@@ -141,6 +141,17 @@
     .alerta-activa { background: #b00000; color: #fff; padding: 12px; font: 400 18px/1.2 "triad", monospace; text-transform: uppercase; }
     .alerta-activa.naranja { background: #c2410c; }
     .alerta-activa small { display: block; font-size: 14px; opacity: 0.85; margin-top: 4px; text-transform: none; }
+    #programados { margin-bottom: 14px; border: 2px solid var(--marron); }
+    #programados[hidden] { display: none; }
+    #programados h3 { font: 400 15px/1 "bigdots", monospace; background: var(--marron-2); color: #fff; padding: 8px 12px; letter-spacing: 0.04em; }
+    .programado { padding: 12px; background: #fff; border-top: 2px solid var(--marron); }
+    .programado:first-child { border-top: 0; }
+    .programado b { display: block; font: 400 19px/1.2 "triad", monospace; overflow-wrap: anywhere; }
+    .programado small { display: block; color: var(--gris); font-size: 14px; margin: 4px 0 10px; }
+    .programado button { width: 100%; justify-content: center; font: 400 17px/1 "triad", monospace; background: var(--naranja); color: #fff; }
+    .programado.fijo { background: #b00000; color: #fff; }
+    .programado.fijo small { color: #fff; }
+    .programado.fijo button { background: #fff; color: #b00000; }
     .origen-tarifas { font: 400 15px/1.2 "triad", monospace; margin-bottom: 10px; color: var(--gris); }
     .origen-tarifas.editado { color: #b00000; }
     .tarifas { display: grid; border: 2px solid var(--marron); }
@@ -267,6 +278,10 @@
       <div id="alertaActiva" hidden>
         <div class="alerta-activa"><span id="alertaActivaTxt"></span><small id="alertaActivaHasta"></small></div>
         <button class="quitar" id="quitarAlerta">QUITAR AVISO</button>
+      </div>
+      <div id="programados" hidden>
+        <h3>AVISOS PROGRAMADOS</h3>
+        <div id="programadosLista"></div>
       </div>
       <textarea id="avisoTxt" maxlength="200" rows="3" placeholder="Ej: SERVICIO CANCELADO · ALERTA ROJA"></textarea>
       <div class="opciones" id="colores">
@@ -410,7 +425,26 @@
         $("xmasEstado").textContent = nav.activo ? "· PRENDIDO" : "· APAGADO";
       }
       dibujarAlerta();
+      dibujarProgramados();
       dibujarTarifas();
+    }
+
+    // Avisos de datos.js: se turnan solos o se deja uno fijo
+    function dibujarProgramados() {
+      const lista = (ultimo && ultimo.avisos) || [];
+      $("programados").hidden = !lista.length;
+      $("programadosLista").innerHTML = "";
+      lista.forEach((a) => {
+        const d = document.createElement("div");
+        d.className = "programado" + (a.fijo ? " fijo" : "");
+        d.innerHTML = "<b></b><small></small><button></button>";
+        d.querySelector("b").textContent = a.texto;
+        d.querySelector("small").textContent = a.fijo ? "Fijo en pantalla" : "Aparece cada " + a.cadaMinutos + " min";
+        const b = d.querySelector("button");
+        b.textContent = a.fijo ? "SACAR FIJO" : "DEJAR FIJO";
+        b.onclick = () => enviar("aviso-fijo", a.fijo ? null : a.texto, a.fijo ? "Vuelve a turnarse" : "Dejando fijo el aviso");
+        $("programadosLista").appendChild(d);
+      });
     }
 
     function dibujarAlerta() {
